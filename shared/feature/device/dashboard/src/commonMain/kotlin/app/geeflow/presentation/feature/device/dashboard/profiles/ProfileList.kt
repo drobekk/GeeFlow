@@ -47,7 +47,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -366,7 +366,7 @@ private fun BottomBar(
             ) {
                 ToggleButton(
                     checked = historyShown,
-                    shapes = ToggleButtonDefaults.shapes(
+                    shapes = ToggleButtonShapes(
                         shape = CircleShape,
                         checkedShape = CircleShape,
                         pressedShape = CircleShape,

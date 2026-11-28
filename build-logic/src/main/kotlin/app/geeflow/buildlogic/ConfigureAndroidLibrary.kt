@@ -7,6 +7,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 internal fun KotlinMultiplatformExtension.configureAndroidLibrary(
     namespace: String,
     compileSdk: Int,
+    compileSdkMinor: Int,
     minSdk: Int,
     enableAndroidResources: Boolean = false,
 ) {
@@ -14,7 +15,11 @@ internal fun KotlinMultiplatformExtension.configureAndroidLibrary(
         .getByName("androidLibrary") as KotlinMultiplatformAndroidLibraryExtension
 
     ext.namespace = namespace
-    ext.compileSdk = compileSdk
+    ext.compileSdk {
+        version = release(compileSdk) {
+            minorApiLevel = compileSdkMinor
+        }
+    }
     ext.minSdk = minSdk
     ext.androidResources.enable = enableAndroidResources
 }

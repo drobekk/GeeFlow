@@ -16,6 +16,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             configureAndroidLibrary(
                 namespace = defaultNamespace(),
                 compileSdk = libs.findVersion("android-compileSdk").get().requiredVersion.toInt(),
+                compileSdkMinor = libs.findVersion("android-compileSdkMinor").get().requiredVersion.toInt(),
                 minSdk = libs.findVersion("android-minSdk").get().requiredVersion.toInt(),
             )
 
