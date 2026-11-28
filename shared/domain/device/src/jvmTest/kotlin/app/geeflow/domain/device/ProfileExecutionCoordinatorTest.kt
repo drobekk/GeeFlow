@@ -7,6 +7,7 @@ import app.geeflow.data.brew.model.BrewMetric
 import app.geeflow.data.brew.model.BrewPhase
 import app.geeflow.data.brew.model.BrewProfile
 import app.geeflow.data.brew.model.BrewProgram
+import app.geeflow.data.brew.model.Condition
 import app.geeflow.data.brew.model.ExitCondition
 import app.geeflow.data.brew.model.PhaseControl
 import app.geeflow.data.brew.model.PhaseRamp
@@ -39,6 +40,32 @@ import kotlin.test.assertTrue
 import kotlin.time.Clock
 
 class ProfileExecutionCoordinatorTest {
+    @Test
+    fun `when last phase expires before global volume then keeps brewing and stops once at the goal`() = runBlocking {
+        val fixture = Fixture()
+        val profile = fixture.profile.copy(finishCondition = Condition.Volume(40f))
+
+        try {
+            fixture.coordinator.start(1, profile)
+            withTimeout(4000) { fixture.writes.first { it.isNotEmpty() } }
+            fixture.device.update { it.copy(volume = 35f) }
+            delay(600)
+            val waiting = fixture.coordinator.state.value.active
+            val prematureStops = fixture.stops
+            fixture.device.update { it.copy(volume = 40f, telemetryTime = Clock.System.now()) }
+            withTimeout(4000) { fixture.coordinator.state.first { !it.active } }
+            val completed = fixture.coordinator.state.value
+
+            assertTrue(waiting)
+            assertEquals(0, prematureStops)
+            assertEquals("global_goal", completed.trace?.endReason)
+            assertEquals(1, fixture.stops)
+            assertFalse(completed.stopPending)
+        } finally {
+            fixture.scope.cancel()
+        }
+    }
+
     @Test
     fun `when a fault occurs during live profile then stops the session`() = runBlocking {
         val fixture = Fixture(continuous = true)

@@ -20,6 +20,8 @@ import app.geeflow.data.device.model.BrewTelemetry
 import app.geeflow.data.device.model.metric
 import app.geeflow.data.device.model.value
 import app.geeflow.data.device.model.withValue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Pure, monotonic-time evaluator. It never writes to a device or assumes missing measurements are zero. */
 class ProfileProgramEngine(private val profile: BrewProfile) {
@@ -30,6 +32,10 @@ class ProfileProgramEngine(private val profile: BrewProfile) {
     private var previousTarget: PhaseControl? = null
     private var stepVolume: Float? = null
     private var stepWeight: Float? = null
+    private val phaseTimeoutMillis = when (val program = profile.program) {
+        is BrewProgram.Phases -> calculatePhaseTimeoutMillis(program.phases)
+        is BrewProgram.Recording -> Long.MAX_VALUE
+    }
     val transitions = mutableListOf<PhaseTransition>()
 
     data class Output(val target: PhaseControl? = null, val phaseId: String? = null, val finish: String? = null)
@@ -43,13 +49,19 @@ class ProfileProgramEngine(private val profile: BrewProfile) {
         if (goal) return Output(finish = "global_goal")
         return when (val program = profile.program) {
             is BrewProgram.Recording -> recording(program.recording, elapsedMillis)
-            is BrewProgram.Phases -> phases(program.phases, elapsedMillis, telemetry)
+            is BrewProgram.Phases -> if (profile.finishCondition != null && elapsedMillis >= phaseTimeoutMillis) {
+                Output(finish = "program_timeout")
+            } else {
+                phases(program.phases, elapsedMillis, telemetry)
+            }
         }
     }
 
     private fun recording(recording: FreeHandRecording, elapsed: Long): Output {
         val duration = recording.samples.last().elapsedMillis
-        if (elapsed >= maxOf(MINIMUM_RECORDING_TIMEOUT_MS, duration * 2)) return Output(finish = "recording_timeout")
+        if (elapsed >= maxOf(MINIMUM_PROGRAM_TIMEOUT_MS, duration * RUN_TIMEOUT_MULTIPLIER)) {
+            return Output(finish = "recording_timeout")
+        }
         if (profile.finishCondition == null && elapsed >= duration) return Output(finish = "program_complete")
         val sample = recording.samples.lastOrNull { it.elapsedMillis <= elapsed } ?: recording.samples.first()
         return Output(
@@ -87,7 +99,9 @@ class ProfileProgramEngine(private val profile: BrewProfile) {
                 conditionsMet -> PhaseExitReason.ConditionMatched
                 else -> null
             }
-            if (reason != null) {
+            // A global goal owns the end of the brew; the final phase keeps controlling its target.
+            val waitsForGlobalGoal = index == phases.lastIndex && profile.finishCondition != null
+            if (reason != null && !waitsForGlobalGoal) {
                 transitions += PhaseTransition(
                     elapsed,
                     phase.id,
@@ -129,5 +143,11 @@ class ProfileProgramEngine(private val profile: BrewProfile) {
     }
 }
 
-private const val MINIMUM_RECORDING_TIMEOUT_MS = 30000L
+private fun calculatePhaseTimeoutMillis(phases: List<BrewPhase>): Long {
+    val duration = phases.fold(Duration.ZERO) { total, phase -> total + phase.maximumDurationMillis.milliseconds }
+    return maxOf(MINIMUM_PROGRAM_TIMEOUT_MS, (duration * RUN_TIMEOUT_MULTIPLIER).inWholeMilliseconds)
+}
+
+private const val MINIMUM_PROGRAM_TIMEOUT_MS = 30000L
+private const val RUN_TIMEOUT_MULTIPLIER = 2
 private const val MILLISECONDS_PER_SECOND = 1000f
