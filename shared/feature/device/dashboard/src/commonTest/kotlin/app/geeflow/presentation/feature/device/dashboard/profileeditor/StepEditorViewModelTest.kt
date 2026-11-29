@@ -8,6 +8,13 @@ import app.geeflow.data.brew.model.RampStyle
 import app.geeflow.data.device.model.NativeProfilingCapabilities
 import app.geeflow.data.device.model.ProfilingCapabilities
 import app.geeflow.data.device.model.TargetRange
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -15,7 +22,14 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class StepEditorViewModelTest {
+    @BeforeTest
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
+
     @Test
     fun `condition operator toggles and survives saving the step`() {
         val editor = editor()
@@ -183,7 +197,7 @@ class StepEditorViewModelTest {
     }
 
     @Test
-    fun `draft experimental condition does not lock control before the step is saved`() {
+    fun `when a condition would make mixed controls experimental then it is rejected`() {
         val existing = ProfileEditorViewState.Step(id = 1, type = StepType.Pressure, timeSec = 10, value = 9f)
         val editor = StepEditorViewModel(
             step = ProfileEditorViewState.Step(id = 2, type = StepType.Flow, timeSec = 10, value = 4f),
@@ -202,13 +216,11 @@ class StepEditorViewModelTest {
             profileSteps = listOf(existing),
         )
 
-        assertNull(editor.viewState.value.lockedControlType)
         editor.handleEvent(StepEditorEvent.ConditionAdded)
+
         assertNull(editor.viewState.value.lockedControlType)
+        assertEquals(listOf(BrewMetric.PhaseTime), editor.viewState.value.conditions.map { it.metric })
         assertNotNull(editor.viewState.value.toStep())
-        editor.handleEvent(StepEditorEvent.TypeChanged(StepType.Pressure))
-        assertEquals(StepType.Pressure, editor.viewState.value.type)
-        editor.handleEvent(StepEditorEvent.TypeChanged(StepType.Flow))
         assertEquals(StepType.Flow, editor.viewState.value.type)
     }
 }

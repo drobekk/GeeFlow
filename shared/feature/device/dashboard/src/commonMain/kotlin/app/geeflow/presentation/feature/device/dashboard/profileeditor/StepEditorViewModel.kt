@@ -64,17 +64,17 @@ internal class StepEditorViewModel(
             }
 
             is ExperimentClicked -> launch { emitEvent(StepEditorEffect.ExplainExperimental) }
-            is ControlLockClicked -> launch { emitEvent(StepEditorEffect.ExplainControlLock) }
+            is ControlLockClicked -> explainControlLock(viewState.value)
             is Save -> viewState.value.toStep()?.let { launch { emitEvent(StepEditorEffect.Saved(it)) } }
             is Cancel -> launch { emitEvent(StepEditorEffect.Cancelled) }
             else -> updateDraft(event = event)
         }
     }
 
-    private fun addCondition() = modify {
+    private fun addCondition() = modifyCompatibleControls {
         val metric = BrewMetric.PumpedVolume.takeIf { it in availableConditionMetrics }
             ?: availableConditionMetrics.firstOrNull()
-            ?: return@modify this
+            ?: return@modifyCompatibleControls this
         val condition = ConditionDraft(
             id = nextConditionId++,
             metric = metric,
@@ -89,7 +89,7 @@ internal class StepEditorViewModel(
         copy(conditions = conditions + condition)
     }
 
-    private fun updateDraft(event: StepEditorEvent) = modify {
+    private fun updateDraft(event: StepEditorEvent) = modifyCompatibleControls {
         when (event) {
             is TypeChanged -> if (controlSupported(event.type)) copy(type = event.type) else this
             is NameChanged -> copy(name = event.value.trim(), renaming = false)
@@ -102,6 +102,21 @@ internal class StepEditorViewModel(
             is RampDurationChanged -> copy(rampSeconds = event.value)
             is ConditionChanged -> updateCondition(event)
             else -> this
+        }
+    }
+
+    private fun modifyCompatibleControls(update: StepEditorViewState.() -> StepEditorViewState) {
+        val candidate = viewState.value.update()
+        if (candidate.hasCompatibleControls) {
+            modify { candidate }
+        } else {
+            explainControlLock(candidate)
+        }
+    }
+
+    private fun explainControlLock(state: StepEditorViewState) {
+        state.lockedControlType?.let { control ->
+            launch { emitEvent(StepEditorEffect.ExplainControlLock(control)) }
         }
     }
 

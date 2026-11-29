@@ -52,16 +52,21 @@ internal data class StepEditorViewState(
     },
 ) {
     val isExperimental get() = rampExperimental || conditions.any { conditionExperimental(it.measure) }
+    private val otherSteps get() = profileSteps.filterNot { it.id == source.id }
     val lockedControlType: StepType? get() {
-        if (profileSteps.none { it.experimental }) return null
-        return profileSteps.firstOrNull { it.experimental && it.type != StepType.Wait }?.type
-            ?: profileSteps.firstOrNull { it.type != StepType.Wait }?.type
+        if (capabilities.liveModeSwitch || (!isExperimental && otherSteps.none { it.experimental })) return null
+        return otherSteps.firstOrNull { it.type != StepType.Wait }?.type
+    }
+    val hasCompatibleControls: Boolean get() {
+        val control = lockedControlType ?: return true
+        return otherSteps.all { it.type == StepType.Wait || it.type == control } &&
+            (type == StepType.Wait || type == control)
     }
     val target get() = if (type == StepType.Flow) flow else pressure
     val targetRange get() = if (type == StepType.Flow) flowRange else pressureRange
     fun acceptsTarget(value: Float): Boolean =
         (type == StepType.Wait || value in targetRange) &&
-            (type == StepType.Wait || lockedControlType == null || lockedControlType == type)
+            hasCompatibleControls
     val rampExperimental get() = type != StepType.Wait && rampStyle !in capabilities.native?.ramps.orEmpty()
     fun conditionExperimental(measure: ConditionMeasure) = measure.scope == MeasurementScope.Step ||
         measure.metric !in capabilities.native?.exitMetrics.orEmpty()
