@@ -150,7 +150,7 @@
     <string name="step_editor_conditions">Slutbetingelser</string>
     <string name="step_editor_time_limit">Tidsgrænse</string>
     <string name="step_editor_pump_control">Pumpestyring</string>
-    <string name="step_editor_control_locked">Eksperimentelle trin bruger én tilstand til pumpestyring. Denne profil bruger %1$s.</string>
+    <string name="step_editor_control_locked">Eksperimentelle profiler kan ikke kombinere tryk- og flowstyring på denne maskine. Brug samme styringstilstand i alle trin, eller fjern ramper og ekstra betingelser for at bevare en standardprofil.</string>
     <string name="step_editor_ramp_style">Stil</string>
     <string name="profile_editor_single_dose_title">Single Dose-kværn</string>
     <string name="profile_editor_single_dose_toggle">Brug i denne profil</string>

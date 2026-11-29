@@ -167,7 +167,7 @@
     <string name="step_editor_conditions">Exit conditions</string>
     <string name="step_editor_time_limit">Time limit</string>
     <string name="step_editor_pump_control">Pump control</string>
-    <string name="step_editor_control_locked">Experimental steps use one pump control mode. This profile uses %1$s.</string>
+    <string name="step_editor_control_locked">Experimental profiles can’t mix pressure and flow control on this machine. Use the same control mode for all steps, or remove ramps and additional conditions to keep a standard profile.</string>
     <string name="step_editor_ramp_style">Style</string>
     <string name="profile_editor_single_dose_title">Single Dose grinder</string>
     <string name="profile_editor_single_dose_toggle">Use with this profile</string>

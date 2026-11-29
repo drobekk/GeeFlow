@@ -150,7 +150,7 @@
     <string name="step_editor_conditions">Умови виходу</string>
     <string name="step_editor_time_limit">Ліміт часу</string>
     <string name="step_editor_pump_control">Керування помпою</string>
-    <string name="step_editor_control_locked">Експериментальні кроки використовують один режим керування помпою. У цьому профілі використовується %1$s.</string>
+    <string name="step_editor_control_locked">Експериментальні профілі не можуть поєднувати керування тиском і потоком на цій кавомашині. Використовуйте один режим керування для всіх етапів або видаліть плавні переходи й додаткові умови, щоб зберегти стандартний профіль.</string>
     <string name="step_editor_ramp_style">Стиль</string>
     <string name="profile_editor_single_dose_title">Кавомолка Single Dose</string>
     <string name="profile_editor_single_dose_toggle">Використовувати в цьому профілі</string>

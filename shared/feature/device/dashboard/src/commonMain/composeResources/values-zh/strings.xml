@@ -167,7 +167,7 @@
     <string name="step_editor_conditions">退出条件</string>
     <string name="step_editor_time_limit">时间限制</string>
     <string name="step_editor_pump_control">水泵控制</string>
-    <string name="step_editor_control_locked">实验性步骤使用同一种水泵控制模式。此萃取方案使用%1$s。</string>
+    <string name="step_editor_control_locked">此咖啡机上的实验性萃取方案不能混合使用压力和流量控制。请在所有步骤中使用相同的控制模式，或移除渐变和附加条件以保留标准萃取方案。</string>
     <string name="step_editor_ramp_style">风格</string>
     <string name="profile_editor_single_dose_title">Single Dose 磨豆机</string>
     <string name="profile_editor_single_dose_toggle">用于此萃取方案</string>

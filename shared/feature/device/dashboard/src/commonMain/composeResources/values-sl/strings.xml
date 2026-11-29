@@ -150,7 +150,7 @@
     <string name="step_editor_conditions">Izhodni pogoji</string>
     <string name="step_editor_time_limit">Časovna omejitev</string>
     <string name="step_editor_pump_control">Nadzor črpalke</string>
-    <string name="step_editor_control_locked">Eksperimentalni koraki uporabljajo en način upravljanja črpalke. Ta profil uporablja %1$s.</string>
+    <string name="step_editor_control_locked">Eksperimentalni profili na tem aparatu ne morejo kombinirati uravnavanja tlaka in pretoka. Uporabite isti način uravnavanja v vseh korakih ali odstranite rampe in dodatne pogoje, da profil ostane standarden.</string>
     <string name="step_editor_ramp_style">Slog</string>
     <string name="profile_editor_single_dose_title">Mlinček Single Dose</string>
     <string name="profile_editor_single_dose_toggle">Uporabi v tem profilu</string>

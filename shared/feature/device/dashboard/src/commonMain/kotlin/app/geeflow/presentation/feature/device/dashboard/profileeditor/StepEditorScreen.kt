@@ -162,9 +162,7 @@ private fun StepEditorScreen(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val explanation = stringResource(Res.string.profile_experimental_info)
-    val lockExplanations = listOf(StepType.Pressure, StepType.Flow).associateWith {
-        stringResource(Res.string.step_editor_control_locked, it.label())
-    }
+    val lockExplanation = stringResource(Res.string.step_editor_control_locked)
     val ok = stringResource(CoreRes.string.common_ok)
     if (LocalNavigationEventDispatcherOwner.current != null) {
         NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { onCancel() }
@@ -180,9 +178,7 @@ private fun StepEditorScreen(
 
             is ExplainControlLock -> scope.launch {
                 snackbar.currentSnackbarData?.dismiss()
-                lockExplanations[event.controlType]?.let {
-                    snackbar.showSnackbar(it, duration = SnackbarDuration.Short)
-                }
+                snackbar.showSnackbar(lockExplanation, actionLabel = ok, duration = SnackbarDuration.Indefinite)
             }
         }
     }

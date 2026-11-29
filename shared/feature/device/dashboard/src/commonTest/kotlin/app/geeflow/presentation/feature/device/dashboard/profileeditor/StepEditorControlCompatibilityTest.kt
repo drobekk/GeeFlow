@@ -40,7 +40,7 @@ class StepEditorControlCompatibilityTest {
 
         assertEquals(RampStyle.Instant, editor.viewState.value.rampStyle)
         assertNotNull(editor.viewState.value.toStep())
-        assertEquals(StepEditorEffect.ExplainControlLock(StepType.Flow), effect)
+        assertEquals(StepEditorEffect.ExplainControlLock, effect)
     }
 
     @Test

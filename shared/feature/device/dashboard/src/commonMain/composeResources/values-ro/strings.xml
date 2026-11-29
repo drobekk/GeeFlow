@@ -150,7 +150,7 @@
     <string name="step_editor_conditions">Condiții de ieșire</string>
     <string name="step_editor_time_limit">Limită de timp</string>
     <string name="step_editor_pump_control">Control pompă</string>
-    <string name="step_editor_control_locked">Pașii experimentali folosesc un singur mod de control al pompei. Acest profil folosește %1$s.</string>
+    <string name="step_editor_control_locked">Profilurile experimentale nu pot combina controlul presiunii și al debitului pe acest espressor. Folosește același mod de control pentru toți pașii sau elimină rampele și condițiile suplimentare pentru a păstra un profil standard.</string>
     <string name="step_editor_ramp_style">Stil</string>
     <string name="profile_editor_single_dose_title">Râșniță Single Dose</string>
     <string name="profile_editor_single_dose_toggle">Folosește în acest profil</string>

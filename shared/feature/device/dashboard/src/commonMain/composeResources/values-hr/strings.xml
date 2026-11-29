@@ -150,7 +150,7 @@
     <string name="step_editor_conditions">Uvjeti izlaza</string>
     <string name="step_editor_time_limit">Vremensko ograničenje</string>
     <string name="step_editor_pump_control">Kontrola pumpe</string>
-    <string name="step_editor_control_locked">Eksperimentalni koraci koriste jedan način upravljanja pumpom. Ovaj profil koristi %1$s.</string>
+    <string name="step_editor_control_locked">Eksperimentalni profili ne mogu kombinirati upravljanje tlakom i protokom na ovom aparatu. Koristite isti način upravljanja u svim koracima ili uklonite rampe i dodatne uvjete kako biste zadržali standardni profil.</string>
     <string name="step_editor_ramp_style">Stil</string>
     <string name="profile_editor_single_dose_title">Single Dose mlinac</string>
     <string name="profile_editor_single_dose_toggle">Koristi u ovom profilu</string>

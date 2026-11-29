@@ -150,7 +150,7 @@
     <string name="step_editor_conditions">Podmínky ukončení</string>
     <string name="step_editor_time_limit">Časový limit</string>
     <string name="step_editor_pump_control">Ovládání čerpadla</string>
-    <string name="step_editor_control_locked">Experimentální kroky používají jeden režim řízení čerpadla. Tento profil používá %1$s.</string>
+    <string name="step_editor_control_locked">Experimentální profily nemohou na tomto kávovaru kombinovat řízení tlaku a průtoku. Použijte stejný režim řízení ve všech krocích, nebo odstraňte rampy a dodatečné podmínky, aby profil zůstal standardní.</string>
     <string name="step_editor_ramp_style">Styl</string>
     <string name="profile_editor_single_dose_title">Mlýnek Single Dose</string>
     <string name="profile_editor_single_dose_toggle">Používat v tomto profilu</string>

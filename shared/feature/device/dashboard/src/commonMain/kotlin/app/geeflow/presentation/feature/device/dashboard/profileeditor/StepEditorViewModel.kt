@@ -115,8 +115,8 @@ internal class StepEditorViewModel(
     }
 
     private fun explainControlLock(state: StepEditorViewState) {
-        state.lockedControlType?.let { control ->
-            launch { emitEvent(StepEditorEffect.ExplainControlLock(control)) }
+        if (state.lockedControlType != null) {
+            launch { emitEvent(StepEditorEffect.ExplainControlLock) }
         }
     }
 

@@ -150,7 +150,7 @@
     <string name="step_editor_conditions">Condiciones de salida</string>
     <string name="step_editor_time_limit">Límite de tiempo</string>
     <string name="step_editor_pump_control">Control de bomba</string>
-    <string name="step_editor_control_locked">Los pasos experimentales usan un único modo de control de la bomba. Este perfil usa %1$s.</string>
+    <string name="step_editor_control_locked">Los perfiles experimentales no pueden combinar el control de presión y de caudal en esta máquina. Usa el mismo modo de control en todos los pasos, o elimina las rampas y las condiciones adicionales para mantener un perfil estándar.</string>
     <string name="step_editor_ramp_style">Estilo</string>
     <string name="profile_editor_single_dose_title">Molinillo Single Dose</string>
     <string name="profile_editor_single_dose_toggle">Usar en este perfil</string>

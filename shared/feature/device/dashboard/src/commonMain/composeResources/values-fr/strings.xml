@@ -150,7 +150,7 @@
     <string name="step_editor_conditions">Conditions de sortie</string>
     <string name="step_editor_time_limit">Limite de temps</string>
     <string name="step_editor_pump_control">Contrôle de pompe</string>
-    <string name="step_editor_control_locked">Les étapes expérimentales utilisent un seul mode de contrôle de la pompe. Ce profil utilise %1$s.</string>
+    <string name="step_editor_control_locked">Les profils expérimentaux ne peuvent pas combiner le contrôle de la pression et du débit sur cette machine. Utilisez le même mode de contrôle pour toutes les étapes, ou supprimez les rampes et les conditions supplémentaires pour conserver un profil standard.</string>
     <string name="step_editor_ramp_style">Style</string>
     <string name="profile_editor_single_dose_title">Moulin Single Dose</string>
     <string name="profile_editor_single_dose_toggle">Utiliser dans ce profil</string>

@@ -150,7 +150,7 @@
     <string name="step_editor_conditions">Warunki wyjścia</string>
     <string name="step_editor_time_limit">Limit czasu</string>
     <string name="step_editor_pump_control">Sterowanie pompą</string>
-    <string name="step_editor_control_locked">Kroki eksperymentalne używają jednego trybu sterowania pompą. W tym profilu jest to %1$s.</string>
+    <string name="step_editor_control_locked">Profile eksperymentalne nie mogą łączyć sterowania ciśnieniem i przepływem na tym ekspresie. Użyj tego samego trybu sterowania we wszystkich krokach albo usuń rampy i dodatkowe warunki, aby zachować standardowy profil.</string>
     <string name="step_editor_ramp_style">Styl</string>
     <string name="profile_editor_single_dose_title">Młynek Single Dose</string>
     <string name="profile_editor_single_dose_toggle">Używaj w tym profilu</string>
