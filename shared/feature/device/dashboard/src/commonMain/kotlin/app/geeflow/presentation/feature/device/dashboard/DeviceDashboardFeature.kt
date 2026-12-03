@@ -32,6 +32,7 @@ import kotlinx.serialization.modules.polymorphic
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Single
 import org.koin.core.parameter.parametersOf
+import kotlin.uuid.Uuid
 
 internal typealias Main = DeviceDashboard
 
@@ -39,7 +40,12 @@ internal typealias Main = DeviceDashboard
 internal data class QuickSettings(val deviceId: Long) : NavKey
 
 @Serializable
-internal data class QuickMaintenance(val deviceId: Long, val type: CleaningType = CleaningType.Daily) : NavKey
+internal data class QuickMaintenance(
+    val deviceId: Long,
+    val type: CleaningType = CleaningType.Daily,
+    // A reopening must not reuse the saveable-state scope of a dialog that is still being disposed.
+    val instanceId: String = Uuid.random().toString(),
+) : NavKey
 
 @Serializable
 internal data class ProfileEditor(val deviceId: Long, val profileId: Long? = null) : NavKey
