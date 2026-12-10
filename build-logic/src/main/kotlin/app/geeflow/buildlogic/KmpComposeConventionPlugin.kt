@@ -33,6 +33,8 @@ class KmpComposeConventionPlugin : Plugin<Project> {
                     implementation(libs.findLibrary("compose-uiToolingPreview").get())
                 }
                 androidMain.dependencies {
+                    // Compile shared Android code against the same Compose APIs packaged by androidApp.
+                    implementation(target.dependencies.platform(libs.findLibrary("androidx-compose-bom").get()))
                     implementation(libs.findLibrary("androidx-compose-ui-tooling").get())
                     implementation(libs.findLibrary("androidx-compose-ui-tooling-preview").get())
                 }
