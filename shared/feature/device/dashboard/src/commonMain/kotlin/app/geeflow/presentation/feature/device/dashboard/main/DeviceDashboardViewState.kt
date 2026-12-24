@@ -34,6 +34,7 @@ data class DeviceDashboardViewState(
     )
 
     data class Brew(
+        val profileId: Long? = null,
         val name: String = "",
         val description: String = "",
         val time: Int = 0,
@@ -46,7 +47,14 @@ data class DeviceDashboardViewState(
         val phaseProgram: BrewProgram? = null,
         val phaseTransitions: List<PhaseTransition> = emptyList(),
         val historyTarget: Map<Float, ChartData>? = null,
-    )
+    ) {
+        fun withProfile(id: Long, name: String, description: String): Brew =
+            if (profileId == id) {
+                copy(name = name, description = description)
+            } else {
+                Brew(profileId = id, name = name, description = description)
+            }
+    }
 
     data class Device(
         val id: Long = 0L,
@@ -81,9 +89,6 @@ data class DeviceDashboardViewState(
     sealed interface Dialog {
         data object Errors : Dialog
         object BluetoothPermissionMissing : Dialog
-
-        /** Full text of the brewed profile's description, which the brew bar can only show truncated. */
-        data class BrewDescription(val name: String, val description: String) : Dialog
     }
 }
 

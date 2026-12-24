@@ -2,11 +2,8 @@ package app.geeflow.presentation.feature.device.dashboard.main
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,8 +22,6 @@ import app.geeflow.ui.theme.GeeFlowScreenPreview
 import geeflow.shared.core.ui.generated.resources.common_open_settings
 import geeflow.shared.core.ui.generated.resources.permission_bluetooth_missing
 import geeflow.shared.core.ui.generated.resources.permission_bluetooth_title
-import geeflow.shared.feature.device.dashboard.generated.resources.Res
-import geeflow.shared.feature.device.dashboard.generated.resources.device_dashboard_edit_profile
 import org.jetbrains.compose.resources.stringResource
 import geeflow.shared.core.ui.generated.resources.Res as CoreRes
 
@@ -43,34 +38,6 @@ internal fun DeviceDashboardDialog(
         when (model) {
             is Dialog.Errors -> DeviceErrorContent(error, onClose = { onEvent(DeviceDashboardEvent.DialogDismissed) })
             is Dialog.BluetoothPermissionMissing -> BluetoothPermissionMissingDialog(onEvent)
-            is Dialog.BrewDescription -> BrewDescriptionDialog(model, onEvent)
-        }
-    }
-}
-
-@Composable
-private fun BrewDescriptionDialog(
-    model: Dialog.BrewDescription,
-    onEvent: (DeviceDashboardEvent) -> Unit,
-) {
-    Column(modifier = Modifier.padding(24.dp)) {
-        GeeFlowDialogTopBar(
-            title = model.name,
-            onCloseClick = { onEvent(DeviceDashboardEvent.DialogDismissed) },
-        )
-        VerticalSpacer(16.dp)
-        Text(
-            text = model.description,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.verticalScroll(rememberScrollState()),
-        )
-        VerticalSpacer(16.dp)
-        Button(
-            onClick = { onEvent(DeviceDashboardEvent.EditProfileClicked) },
-            modifier = Modifier.align(Alignment.End),
-        ) {
-            Text(text = stringResource(Res.string.device_dashboard_edit_profile))
         }
     }
 }

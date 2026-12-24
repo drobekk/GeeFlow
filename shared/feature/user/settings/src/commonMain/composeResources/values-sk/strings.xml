@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Skryť systémové lišty v aplikácii</string>
     <string name="user_settings_appearance_keep_screen_on">Ponechať zapnutú obrazovku</string>
     <string name="user_settings_appearance_keep_screen_on_description">Zabrániť vypnutiu obrazovky, keď je aplikácia otvorená</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Iba počas nabíjania</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Nechať obrazovku zapnutú iba vtedy, keď je zariadenie pripojené k napájaniu</string>
     <string name="user_settings_appearance_screensaver">Šetrič obrazovky</string>
     <string name="user_settings_appearance_screensaver_description">Zobraziť hodiny pri nečinnosti</string>
     <string name="user_settings_appearance_screensaver_timeout">Limit šetriča</string>

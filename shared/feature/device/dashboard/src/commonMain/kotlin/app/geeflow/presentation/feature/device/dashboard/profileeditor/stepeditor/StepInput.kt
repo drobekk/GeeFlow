@@ -1,4 +1,4 @@
-package app.geeflow.presentation.feature.device.dashboard.profileeditor
+package app.geeflow.presentation.feature.device.dashboard.profileeditor.stepeditor
 
 internal sealed interface StepInput {
     data object Target : StepInput

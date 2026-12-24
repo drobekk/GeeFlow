@@ -66,7 +66,7 @@ internal fun ExperimentButton(
 }
 
 @Composable
-internal fun PhaseDetails(step: ProfileEditorViewState.Step) {
+internal fun PhaseDetails(step: Step) {
     Column {
         if (step.ramp.style != RampStyle.Instant) {
             Text(

@@ -1,11 +1,11 @@
 package app.geeflow.presentation.feature.device.dashboard.profileeditor
 
 import app.geeflow.data.brew.model.BrewPhase
+import app.geeflow.data.brew.model.BrewProgram
 import app.geeflow.data.brew.model.Condition
 import app.geeflow.data.brew.model.PhaseControl
 import app.geeflow.data.brew.model.ProfileStep
 import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorViewState.FinishTarget
-import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorViewState.Step
 
 internal fun Step.toDomain(): ProfileStep = when (type) {
     StepType.Flow -> ProfileStep.Flow(time = timeSec, flow = value)
@@ -49,3 +49,10 @@ internal fun Step.toPhase() = BrewPhase(
     exitConditions = exitConditions,
     conditionOperator = conditionOperator,
 )
+
+// Compare editable values only. Device support flags may change without a recipe edit.
+internal fun List<Step>.editedProgram(original: BrewProgram?, sourcePhases: BrewProgram.Phases?): BrewProgram {
+    if (original is BrewProgram.Recording) return original
+    val edited = BrewProgram.Phases(map { it.toPhase() })
+    return if (original != null && edited == sourcePhases) original else edited
+}

@@ -2,9 +2,11 @@ package app.geeflow.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import androidx.navigation3.runtime.NavKey
 import kotlinx.coroutines.flow.Flow
 
@@ -26,4 +28,8 @@ fun NavigatorEffect(
             navEventFlow.collect(navigator::navigate)
         }
     }
+}
+
+val LocalNavViewModelStores = staticCompositionLocalOf<ViewModelStoreProvider> {
+    error("No navigation ViewModel stores provided")
 }

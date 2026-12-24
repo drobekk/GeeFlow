@@ -1,4 +1,4 @@
-package app.geeflow.presentation.feature.device.dashboard.profileeditor
+package app.geeflow.presentation.feature.device.dashboard.profileeditor.stepeditor
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -46,10 +46,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import app.geeflow.data.brew.model.BrewMetric
-import app.geeflow.data.brew.model.MeasurementScope
 import app.geeflow.data.brew.model.PhaseRamp
 import app.geeflow.data.brew.model.RampStyle
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.ExperimentButton
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.enumLabel
 import app.geeflow.ui.components.GeeFlowDialog
 import app.geeflow.ui.components.GeeFlowDialogTopBar
 import app.geeflow.ui.components.GeeFlowInputPad
@@ -57,26 +57,9 @@ import app.geeflow.ui.components.GeeFlowOutlinedTextField
 import app.geeflow.ui.components.VerticalSpacer
 import geeflow.shared.core.ui.generated.resources.common_confirm
 import geeflow.shared.feature.device.dashboard.generated.resources.Res
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_metric_boiler
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_metric_flow
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_metric_group
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_metric_pump
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_metric_step_volume
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_metric_step_weight
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_metric_water
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_metric_weight
 import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_name
 import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_ramp_style
 import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_rename
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_required_time
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_threshold_flow
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_threshold_pressure
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_threshold_time
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_threshold_volume
-import geeflow.shared.feature.device.dashboard.generated.resources.step_editor_threshold_weight
-import geeflow.shared.feature.device.dashboard.generated.resources.step_unit_flow
-import geeflow.shared.feature.device.dashboard.generated.resources.step_unit_pressure
-import geeflow.shared.feature.device.dashboard.generated.resources.step_unit_time
 import org.jetbrains.compose.resources.stringResource
 import geeflow.shared.core.ui.generated.resources.Res as CoreRes
 
@@ -197,32 +180,6 @@ internal fun <T> EditorChoice(
     }
 }
 
-internal val PressureAndFlowMetrics = setOf(
-    BrewMetric.PumpPressure,
-    BrewMetric.GroupPressure,
-    BrewMetric.BoilerPressure,
-    BrewMetric.PumpFlow,
-)
-
-@Composable
-internal fun BrewMetric.thresholdLabel(): String = stringResource(
-    when (this) {
-        BrewMetric.PhaseTime -> Res.string.step_editor_threshold_time
-        BrewMetric.PumpedVolume -> Res.string.step_editor_threshold_volume
-        BrewMetric.CupWeight -> Res.string.step_editor_threshold_weight
-        BrewMetric.PumpFlow -> Res.string.step_editor_threshold_flow
-        else -> Res.string.step_editor_threshold_pressure
-    },
-)
-
-internal val ConditionMetrics = listOf(
-    BrewMetric.PhaseTime,
-    BrewMetric.PumpedVolume,
-    BrewMetric.CupWeight,
-    BrewMetric.PumpPressure,
-    BrewMetric.PumpFlow,
-)
-
 @Composable
 internal fun RenameStepDialog(name: String, onEvent: (StepEditorEvent) -> Unit) {
     val text = rememberTextFieldState(name)
@@ -231,7 +188,7 @@ internal fun RenameStepDialog(name: String, onEvent: (StepEditorEvent) -> Unit) 
             onEvent(StepEditorEvent.NameChanged(text.text.toString()))
         }
     }
-    GeeFlowDialog(onDismissRequest = { onEvent(StepEditorEvent.RenameDismissed) }) {
+    GeeFlowDialog(onDismissRequest = { onEvent(StepEditorEvent.DialogDismissed) }) {
         Column(
             modifier = Modifier
                 .padding(horizontal = 24.dp, vertical = 16.dp)
@@ -240,7 +197,7 @@ internal fun RenameStepDialog(name: String, onEvent: (StepEditorEvent) -> Unit) 
         ) {
             GeeFlowDialogTopBar(
                 title = stringResource(Res.string.step_editor_rename),
-                onCloseClick = { onEvent(StepEditorEvent.RenameDismissed) },
+                onCloseClick = { onEvent(StepEditorEvent.DialogDismissed) },
             )
             VerticalSpacer(16.dp)
             GeeFlowOutlinedTextField(
@@ -264,46 +221,14 @@ internal fun RenameStepDialog(name: String, onEvent: (StepEditorEvent) -> Unit) 
 }
 
 @Composable
-internal fun BrewMetric.conditionLabel(): String = stringResource(
-    when (this) {
-        BrewMetric.PhaseTime -> Res.string.step_editor_required_time
-        BrewMetric.PumpedVolume -> Res.string.step_editor_metric_water
-        BrewMetric.CupWeight -> Res.string.step_editor_metric_weight
-        BrewMetric.PumpFlow -> Res.string.step_editor_metric_flow
-        BrewMetric.PumpPressure -> Res.string.step_editor_metric_pump
-        BrewMetric.GroupPressure -> Res.string.step_editor_metric_group
-        BrewMetric.BoilerPressure -> Res.string.step_editor_metric_boiler
-    },
-)
-
-@Composable
-internal fun ConditionMeasure.conditionLabel(): String = when (scope) {
-    MeasurementScope.Total -> metric.conditionLabel()
-    MeasurementScope.Step -> when (metric) {
-        BrewMetric.PumpedVolume -> stringResource(Res.string.step_editor_metric_step_volume)
-        BrewMetric.CupWeight -> stringResource(Res.string.step_editor_metric_step_weight)
-        else -> metric.conditionLabel()
-    }
-}
-
-@Composable
-internal fun StepInputDialog(state: StepEditorViewState, onEvent: (StepEditorEvent) -> Unit) {
-    val label = when (val input = state.input) {
-        StepInput.Target -> stringResource(
-            if (state.type == StepType.Pressure) Res.string.step_unit_pressure else Res.string.step_unit_flow,
-        )
-
-        StepInput.RampDuration -> stringResource(Res.string.step_unit_time)
-        is StepInput.Condition -> state.conditions.first { it.id == input.id }.metric.thresholdLabel()
-        null -> return
-    }
-    Dialog(onDismissRequest = { onEvent(StepEditorEvent.InputDismissed) }) {
+internal fun StepInputDialog(input: StepEditorDialog.Input, onEvent: (StepEditorEvent) -> Unit) {
+    Dialog(onDismissRequest = { onEvent(StepEditorEvent.DialogDismissed) }) {
         Surface(shape = MaterialTheme.shapes.large) {
             GeeFlowInputPad(
-                valueRange = state.inputRange(),
-                unit = label,
+                valueRange = input.range,
+                unit = stringResource(input.label),
                 onConfirm = { onEvent(StepEditorEvent.InputConfirmed(it)) },
-                onBack = { onEvent(StepEditorEvent.InputDismissed) },
+                onBack = { onEvent(StepEditorEvent.DialogDismissed) },
                 modifier = Modifier.padding(16.dp),
             )
         }
@@ -338,7 +263,7 @@ internal fun RampSelector(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        RampDrawing(style = state.rampStyle, modifier = Modifier.size(16.dp))
+                        RampDrawing(style = state.ramp.style, modifier = Modifier.size(16.dp))
                     }
                 }
                 Column(
@@ -352,13 +277,13 @@ internal fun RampSelector(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = enumLabel(state.rampStyle),
+                        text = enumLabel(state.ramp.style),
                         style = MaterialTheme.typography.bodyLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                if (state.rampExperimental) {
+                if (state.ramp.style in state.ramp.experimental) {
                     ExperimentButton(onClick = { onEvent(StepEditorEvent.ExperimentClicked) })
                 }
             }
@@ -367,7 +292,7 @@ internal fun RampSelector(
             RampStyle.entries.forEach { style ->
                 DropdownMenuItem(
                     text = { Text(text = enumLabel(style)) },
-                    enabled = state.rampSupported(style),
+                    enabled = style in state.ramp.supported,
                     leadingIcon = {
                         Surface(
                             shape = CircleShape,
@@ -383,7 +308,7 @@ internal fun RampSelector(
                         }
                     },
                     trailingIcon = {
-                        if (style !in state.capabilities.native?.ramps.orEmpty()) {
+                        if (style in state.ramp.experimental) {
                             ExperimentButton(onClick = { onEvent(StepEditorEvent.ExperimentClicked) })
                         }
                     },

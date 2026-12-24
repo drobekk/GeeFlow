@@ -1,6 +1,5 @@
 package app.geeflow.presentation.feature.device.dashboard.profileeditor
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -63,11 +62,8 @@ import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEd
 import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorEvent.TestClicked
 import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorEvent.ToggleChartVisibility
 import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorViewState.FinishTarget
-import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorViewState.Step
 import app.geeflow.ui.EventsDispatcher
 import app.geeflow.ui.GeeFlowInsets
-import app.geeflow.ui.animations.BackwardTransition
-import app.geeflow.ui.animations.ForwardTransition
 import app.geeflow.ui.components.HorizontalSpacer
 import app.geeflow.ui.icons.GeeFlowIcon
 import app.geeflow.ui.icons.Grinder
@@ -112,32 +108,11 @@ internal fun ProfileEditorScreen(
         }
     }
 
-    AnimatedContent(
-        targetState = viewState.stepEditor,
-        transitionSpec = {
-            if (targetState != null) {
-                ForwardTransition
-            } else {
-                BackwardTransition
-            }
-        },
-        label = "stepEditorTransition",
-    ) { request ->
-        if (request != null) {
-            ScopedStepEditor(
-                request,
-                viewState,
-                onSaved = { viewModel.handleEvent(ProfileEditorEvent.StepEditorSaved(it)) },
-                onCancel = { viewModel.handleEvent(ProfileEditorEvent.StepEditorCancelled) },
-            )
-        } else {
-            ProfileEditorContent(
-                viewState = viewState,
-                snackbarState = snackbarState,
-                onEvent = viewModel::handleEvent,
-            )
-        }
-    }
+    ProfileEditorContent(
+        viewState = viewState,
+        snackbarState = snackbarState,
+        onEvent = viewModel::handleEvent,
+    )
 
     viewState.dialog?.let { dialog ->
         ProfileEditorDialogs(

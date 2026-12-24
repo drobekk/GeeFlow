@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Systeembalken verbergen in app</string>
     <string name="user_settings_appearance_keep_screen_on">Scherm aanhouden</string>
     <string name="user_settings_appearance_keep_screen_on_description">Voorkom dat het scherm uitgaat terwijl de app geopend is</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Alleen tijdens het opladen</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Houd het scherm alleen aan als het apparaat op een stroombron is aangesloten</string>
     <string name="user_settings_appearance_screensaver">Schermbeveiliging</string>
     <string name="user_settings_appearance_screensaver_description">Klok tonen bij inactiviteit</string>
     <string name="user_settings_appearance_screensaver_timeout">Time-out schermbeveiliging</string>

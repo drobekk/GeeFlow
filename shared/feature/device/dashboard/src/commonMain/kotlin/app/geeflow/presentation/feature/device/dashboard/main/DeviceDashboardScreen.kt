@@ -209,7 +209,9 @@ private fun ExpandedDashboard(
                 Spacer(modifier = Modifier.height(16.dp))
                 BrewHeader(
                     brew = viewState.brew,
-                    onHeaderClick = { onEvent(DeviceDashboardEvent.BrewDescriptionClicked) },
+                    onHeaderClick = viewState.brew.profileId?.let {
+                        { onEvent(DeviceDashboardEvent.ProfileDetailsClicked) }
+                    },
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(
@@ -319,7 +321,9 @@ private fun CompactDashboard(
                             isBrewing = viewState.device.isBrewing,
                             visibleCharts = viewState.visibleCharts,
                             onToggle = { onEvent(DeviceDashboardEvent.ToggleChartVisibility(it)) },
-                            onHeaderClick = { onEvent(DeviceDashboardEvent.BrewDescriptionClicked) },
+                            onHeaderClick = viewState.brew.profileId?.let {
+                                { onEvent(DeviceDashboardEvent.ProfileDetailsClicked) }
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(start = 24.dp, top = 16.dp, end = 24.dp),

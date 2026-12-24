@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Sakrij sistemske trake u aplikaciji</string>
     <string name="user_settings_appearance_keep_screen_on">Zaslon uvijek uključen</string>
     <string name="user_settings_appearance_keep_screen_on_description">Spriječi gašenje zaslona dok je aplikacija otvorena</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Samo tijekom punjenja</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Zaslon ostaje uključen samo kada je uređaj priključen na napajanje</string>
     <string name="user_settings_appearance_screensaver">Čuvar zaslona</string>
     <string name="user_settings_appearance_screensaver_description">Prikaži sat pri neaktivnosti</string>
     <string name="user_settings_appearance_screensaver_timeout">Vrijeme do čuvara</string>

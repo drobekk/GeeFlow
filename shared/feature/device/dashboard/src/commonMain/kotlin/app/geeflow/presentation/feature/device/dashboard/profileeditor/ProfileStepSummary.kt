@@ -24,7 +24,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.geeflow.data.brew.model.BrewMetric
 import app.geeflow.data.brew.model.RampStyle
-import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorViewState.Step
 import app.geeflow.ui.components.VerticalSpacer
 import app.geeflow.ui.icons.Experiment
 import app.geeflow.ui.icons.GeeFlowIcon

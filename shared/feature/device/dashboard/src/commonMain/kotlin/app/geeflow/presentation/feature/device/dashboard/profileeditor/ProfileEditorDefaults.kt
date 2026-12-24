@@ -1,7 +1,8 @@
 package app.geeflow.presentation.feature.device.dashboard.profileeditor
 
-/** Initial values and accepted ranges for the values entered in the profile editor dialogs. */
+/** Initial values and ranges for the profile and step editors. */
 internal object ProfileEditorDefaults {
+    const val InitialPhaseDurationSec = 60
     const val StepTimeSec = 10
     const val WaitTimeSec = 5
     const val PressureBar = 9f

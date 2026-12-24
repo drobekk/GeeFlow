@@ -3,7 +3,9 @@ package app.geeflow.data.brew.impl
 import app.geeflow.data.brew.db.AppDatabase
 import app.geeflow.data.brew.model.BrewProfile
 import app.geeflow.data.brew.model.BrewProgram
+import app.geeflow.data.brew.model.CoffeeMetadata
 import app.geeflow.data.brew.model.Condition
+import app.geeflow.data.brew.model.RoastLevel
 import app.geeflow.data.brew.model.SingleDoseSettings
 import org.koin.core.annotation.Singleton
 
@@ -32,6 +34,35 @@ class BrewsDao(database: AppDatabase) {
             singleDoseGrindingSpeed = brewProfile.singleDoseSettings.grindingSpeed.toLong(),
             program = brewProfile.program,
             position = brewProfile.position.toLong(),
+            coffeeName = brewProfile.coffee.coffeeName,
+            roaster = brewProfile.coffee.roaster,
+            doseGrams = brewProfile.coffee.doseGrams,
+            targetYieldGrams = brewProfile.coffee.targetYieldGrams,
+            targetTimeSeconds = brewProfile.coffee.targetTimeSeconds,
+            grinderSetting = brewProfile.coffee.grinderSetting,
+            grinderModel = brewProfile.coffee.grinderModel,
+            rating = brewProfile.coffee.rating,
+            notes = brewProfile.coffee.notes,
+            roastLevel = brewProfile.coffee.roastLevel?.name,
+        )
+    }
+
+    fun updateDetails(id: Long, userId: Long, name: String, description: String, coffee: CoffeeMetadata) {
+        dbQuery.updateDetails(
+            name = name,
+            description = description,
+            coffeeName = coffee.coffeeName,
+            roaster = coffee.roaster,
+            doseGrams = coffee.doseGrams,
+            targetYieldGrams = coffee.targetYieldGrams,
+            targetTimeSeconds = coffee.targetTimeSeconds,
+            grinderSetting = coffee.grinderSetting,
+            grinderModel = coffee.grinderModel,
+            rating = coffee.rating,
+            notes = coffee.notes,
+            roastLevel = coffee.roastLevel?.name,
+            id = id,
+            userId = userId,
         )
     }
 
@@ -52,6 +83,16 @@ class BrewsDao(database: AppDatabase) {
         singleDoseGrindingSpeed: Long,
         program: BrewProgram,
         position: Long,
+        coffeeName: String,
+        roaster: String,
+        doseGrams: Double?,
+        targetYieldGrams: Double?,
+        targetTimeSeconds: Double?,
+        grinderSetting: String,
+        grinderModel: String,
+        rating: Double,
+        notes: String,
+        roastLevel: String?,
     ): BrewProfile = BrewProfile(
         id = id,
         userId = userId,
@@ -66,5 +107,17 @@ class BrewsDao(database: AppDatabase) {
         ),
         program = program,
         position = position.toInt(),
+        coffee = CoffeeMetadata(
+            coffeeName = coffeeName,
+            roaster = roaster,
+            doseGrams = doseGrams,
+            targetYieldGrams = targetYieldGrams,
+            targetTimeSeconds = targetTimeSeconds,
+            grinderSetting = grinderSetting,
+            grinderModel = grinderModel,
+            rating = rating,
+            notes = notes,
+            roastLevel = RoastLevel.entries.firstOrNull { it.name == roastLevel },
+        ),
     )
 }

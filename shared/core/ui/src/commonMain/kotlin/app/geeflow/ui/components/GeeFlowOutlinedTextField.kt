@@ -24,6 +24,8 @@ fun GeeFlowOutlinedTextField(
     enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
+    readOnly: Boolean = false,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) = OutlinedTextField(
     lineLimits = lineLimits,
     state = state,
@@ -34,4 +36,6 @@ fun GeeFlowOutlinedTextField(
     shape = shape,
     keyboardOptions = keyboardOptions,
     onKeyboardAction = onKeyboardAction,
+    readOnly = readOnly,
+    trailingIcon = trailingIcon,
 )

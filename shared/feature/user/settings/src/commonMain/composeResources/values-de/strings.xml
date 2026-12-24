@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Systemleisten in der App ausblenden</string>
     <string name="user_settings_appearance_keep_screen_on">Bildschirm anlassen</string>
     <string name="user_settings_appearance_keep_screen_on_description">Verhindert das Ausschalten des Bildschirms, solange die App geöffnet ist</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Nur beim Laden</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Den Bildschirm nur eingeschaltet lassen, wenn das Gerät an eine Stromquelle angeschlossen ist</string>
     <string name="user_settings_appearance_screensaver">Bildschirmschoner</string>
     <string name="user_settings_appearance_screensaver_description">Uhr bei Inaktivität anzeigen</string>
     <string name="user_settings_appearance_screensaver_timeout">Schoner-Timeout</string>

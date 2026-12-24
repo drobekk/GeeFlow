@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardPreviewContent
 import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorPreviewContent
-import app.geeflow.presentation.feature.device.dashboard.profileeditor.StepEditorPreviewContent
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.stepeditor.StepEditorPreviewContent
 import app.geeflow.ui.theme.GeeFlowTheme
 import app.geeflow.ui.theme.colorscheme.EspressoSeed
 import com.materialkolor.PaletteStyle

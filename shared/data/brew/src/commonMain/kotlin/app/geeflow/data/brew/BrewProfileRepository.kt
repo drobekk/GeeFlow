@@ -1,11 +1,13 @@
 package app.geeflow.data.brew
 
 import app.geeflow.data.brew.model.BrewProfile
+import app.geeflow.data.brew.model.CoffeeMetadata
 import kotlinx.coroutines.flow.StateFlow
 
 interface BrewProfileRepository {
     val brewProfiles: StateFlow<List<BrewProfile>>
     fun addBrewProfile(brewProfile: BrewProfile)
+    fun updateDetails(id: Long, userId: Long, name: String, description: String, coffee: CoffeeMetadata)
     fun getBrewProfilesForUser(userId: Long): List<BrewProfile>
     fun getBrewProfileById(id: Long): BrewProfile?
     fun removeBrewProfile(id: Long)

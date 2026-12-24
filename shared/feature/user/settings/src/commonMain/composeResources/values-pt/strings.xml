@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Ocultar barras do sistema no app</string>
     <string name="user_settings_appearance_keep_screen_on">Manter tela ligada</string>
     <string name="user_settings_appearance_keep_screen_on_description">Evitar que a tela desligue enquanto a aplicação estiver aberta</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Somente durante o carregamento</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Manter a tela ligada somente quando o dispositivo estiver conectado à energia</string>
     <string name="user_settings_appearance_screensaver">Protetor de tela</string>
     <string name="user_settings_appearance_screensaver_description">Mostrar relógio quando inativo</string>
     <string name="user_settings_appearance_screensaver_timeout">Tempo do protetor</string>

@@ -2,6 +2,7 @@ package app.geeflow.data.brew.impl
 
 import app.geeflow.data.brew.BrewProfileRepository
 import app.geeflow.data.brew.model.BrewProfile
+import app.geeflow.data.brew.model.CoffeeMetadata
 import app.geeflow.data.brew.provider.DefaultBrewProfileProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,11 @@ class BrewProfileRepositoryImpl(
 
     override fun addBrewProfile(brewProfile: BrewProfile) {
         brewsDao.insertBrewProfile(brewProfile)
+        refresh()
+    }
+
+    override fun updateDetails(id: Long, userId: Long, name: String, description: String, coffee: CoffeeMetadata) {
+        brewsDao.updateDetails(id, userId, name, description, coffee)
         refresh()
     }
 

@@ -1,4 +1,4 @@
-package app.geeflow.presentation.feature.device.dashboard.profileeditor
+package app.geeflow.presentation.feature.device.dashboard.profileeditor.stepeditor
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -50,7 +50,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -63,14 +62,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
-import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import androidx.navigationevent.compose.NavigationBackHandler
-import androidx.navigationevent.compose.rememberNavigationEventState
 import app.geeflow.data.brew.model.BrewMetric
 import app.geeflow.data.brew.model.ConditionOperator
 import app.geeflow.data.brew.model.ExitCondition
@@ -83,10 +74,18 @@ import app.geeflow.data.brew.model.ThresholdComparison
 import app.geeflow.data.device.model.NativeProfilingCapabilities
 import app.geeflow.data.device.model.ProfilingCapabilities
 import app.geeflow.data.device.model.TargetRange
-import app.geeflow.presentation.feature.device.dashboard.profileeditor.StepEditorEffect.Cancelled
-import app.geeflow.presentation.feature.device.dashboard.profileeditor.StepEditorEffect.ExplainControlLock
-import app.geeflow.presentation.feature.device.dashboard.profileeditor.StepEditorEffect.ExplainExperimental
-import app.geeflow.presentation.feature.device.dashboard.profileeditor.StepEditorEffect.Saved
+import app.geeflow.navigation.Navigator
+import app.geeflow.navigation.NavigatorEffect
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.ExperimentButton
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.Step
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.StepType
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.color
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.conditionLabel
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.enumLabel
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.icon
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.label
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.stepeditor.StepEditorEffect.ExplainControlLock
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.stepeditor.StepEditorEffect.ExplainExperimental
 import app.geeflow.ui.EventsDispatcher
 import app.geeflow.ui.GeeFlowInsets
 import app.geeflow.ui.components.GeeFlowSlider
@@ -123,40 +122,10 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import geeflow.shared.core.ui.generated.resources.Res as CoreRes
 
-/** The provider is a child of ProfileEditor's owner and survives its configuration changes. */
 @Composable
-internal fun ScopedStepEditor(
-    request: StepEditorRequest,
-    parent: ProfileEditorViewState,
-    onSaved: (ProfileEditorViewState.Step) -> Unit,
-    onCancel: () -> Unit,
-) {
-    val provider = rememberViewModelStoreProvider(key = request.key)
-    val owner = rememberViewModelStoreOwner(key = request.key, provider = provider)
-    CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
-        val editor = viewModel {
-            StepEditorViewModel(
-                step = request.step,
-                capabilities = parent.profilingCapabilities,
-                pressureRange = parent.pressureRange,
-                flowRange = parent.flowRange,
-                profileSteps = parent.steps,
-                stepNumber = if (request.isNew) {
-                    parent.steps.size + 1
-                } else {
-                    parent.steps.indexOfFirst { it.id == request.step.id } + 1
-                },
-            )
-        }
-        StepEditorScreen(viewModel = editor, onSaved = onSaved, onCancel = onCancel)
-    }
-}
-
-@Composable
-private fun StepEditorScreen(
+internal fun StepEditorScreen(
     viewModel: StepEditorViewModel,
-    onSaved: (ProfileEditorViewState.Step) -> Unit,
-    onCancel: () -> Unit,
+    navigator: Navigator,
 ) {
     val state by viewModel.viewState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -164,13 +133,10 @@ private fun StepEditorScreen(
     val explanation = stringResource(Res.string.profile_experimental_info)
     val lockExplanation = stringResource(Res.string.step_editor_control_locked)
     val ok = stringResource(CoreRes.string.common_ok)
-    if (LocalNavigationEventDispatcherOwner.current != null) {
-        NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { onCancel() }
-    }
+
+    NavigatorEffect(navigator, viewModel.navEvent)
     EventsDispatcher(viewModel.events) { event ->
         when (event) {
-            is Saved -> onSaved(event.step)
-            is Cancelled -> onCancel()
             is ExplainExperimental -> scope.launch {
                 snackbar.currentSnackbarData?.dismiss()
                 snackbar.showSnackbar(explanation, actionLabel = ok, duration = SnackbarDuration.Indefinite)
@@ -182,7 +148,7 @@ private fun StepEditorScreen(
             }
         }
     }
-    StepEditorContent(state = state, snackbar = snackbar, onEvent = viewModel::handleEvent)
+    state?.let { StepEditorContent(state = it, snackbar = snackbar, onEvent = viewModel::handleEvent) }
 }
 
 @Composable
@@ -192,8 +158,11 @@ internal fun StepEditorContent(
     onEvent: (StepEditorEvent) -> Unit,
 ) {
     val title = state.name.ifBlank { stringResource(Res.string.step_editor_default_name, state.stepNumber) }
-    if (state.renaming) RenameStepDialog(name = title, onEvent = onEvent)
-    if (state.input != null) StepInputDialog(state = state, onEvent = onEvent)
+    when (val dialog = state.dialog) {
+        is StepEditorDialog.Rename -> RenameStepDialog(name = title, onEvent = onEvent)
+        is StepEditorDialog.Input -> StepInputDialog(input = dialog, onEvent = onEvent)
+        null -> Unit
+    }
     Scaffold(
         contentWindowInsets = GeeFlowInsets.content,
         topBar = {
@@ -232,7 +201,7 @@ internal fun StepEditorContent(
                 if (state.isExperimental) {
                     ExperimentButton(tonal = true, onClick = { onEvent(StepEditorEvent.ExperimentClicked) })
                 }
-                Button(onClick = { onEvent(StepEditorEvent.Save) }, enabled = state.toStep() != null) {
+                Button(onClick = { onEvent(StepEditorEvent.Save) }, enabled = state.canSave) {
                     Text(text = stringResource(CoreRes.string.common_save))
                 }
             }
@@ -314,18 +283,8 @@ private fun ControlPane(
             types.forEachIndexed { index, type ->
                 SegmentedButton(
                     selected = state.type == type,
-                    enabled = state.type == type || state.controlAvailable(type),
-                    onClick = {
-                        onEvent(
-                            if (state.lockedControlType != null &&
-                                (state.type == type || !state.controlSupported(type))
-                            ) {
-                                StepEditorEvent.ControlLockClicked
-                            } else {
-                                StepEditorEvent.TypeChanged(type)
-                            },
-                        )
-                    },
+                    enabled = type in state.availableControls,
+                    onClick = { onEvent(StepEditorEvent.TypeChanged(type)) },
                     shape = SegmentedButtonDefaults.itemShape(index, types.size, baseShape = MaterialTheme.shapes.large),
                     colors = SegmentedButtonDefaults.colors(
                         activeContainerColor = when (type) {
@@ -357,8 +316,8 @@ private fun ControlPane(
         VerticalSpacer(24.dp)
         if (state.type != StepType.Wait) {
             GeeFlowSlider(
-                value = state.target.toFloatOrNull() ?: state.targetRange.start,
-                onValueChange = { onEvent(StepEditorEvent.TargetChanged(it.toString())) },
+                value = state.target,
+                onValueChange = { onEvent(StepEditorEvent.TargetChanged(it)) },
                 valueRange = state.targetRange,
                 unit = stringResource(
                     if (state.type == StepType.Pressure) Res.string.step_unit_pressure else Res.string.step_unit_flow,
@@ -402,10 +361,10 @@ private fun RampPane(
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         RampSelector(state = state, onEvent = onEvent, modifier = Modifier.fillMaxWidth())
-        AnimatedVisibility(visible = state.rampStyle != RampStyle.Instant) {
+        AnimatedVisibility(visible = state.ramp.style != RampStyle.Instant) {
             Column {
                 EditorField(
-                    value = state.rampSeconds,
+                    value = state.ramp.seconds,
                     label = stringResource(Res.string.experimental_ramp_duration),
                     modifier = Modifier.padding(horizontal = 12.dp),
                     onClick = { onEvent(StepEditorEvent.InputClicked(StepInput.RampDuration)) },
@@ -414,7 +373,7 @@ private fun RampPane(
                 EditorChoice(
                     title = stringResource(resource = Res.string.experimental_start_from),
                     values = RampStart.entries,
-                    selected = state.rampStart,
+                    selected = state.ramp.start,
                     modifier = Modifier.padding(horizontal = 12.dp),
                     label = { enumLabel(it) },
                     onSelect = { onEvent(StepEditorEvent.RampStartChanged(it)) },
@@ -437,9 +396,9 @@ private fun LazyListScope.conditionItems(
         )
         VerticalSpacer(16.dp)
     }
-    items(items = state.conditions.filter { it.metric == BrewMetric.PhaseTime }, key = { it.id }) { condition ->
+    item(key = state.timeLimit.id) {
         ConditionTile(
-            condition = condition,
+            condition = state.timeLimit,
             state = state,
             onEvent = onEvent,
             modifier = Modifier.fillMaxWidth().animateItem(),
@@ -450,7 +409,7 @@ private fun LazyListScope.conditionItems(
         ConditionsHeading(state, onEvent)
         VerticalSpacer(24.dp)
     }
-    items(items = state.conditions.filterNot { it.metric == BrewMetric.PhaseTime }, key = { it.id }) { condition ->
+    items(items = state.conditions, key = { it.id }) { condition ->
         ConditionTile(
             condition = condition,
             state = state,
@@ -462,7 +421,7 @@ private fun LazyListScope.conditionItems(
     item(key = "add-condition") {
         AddConditionButton(
             onEvent = onEvent,
-            enabled = state.availableConditionMetrics.isNotEmpty(),
+            enabled = state.canAddCondition,
             modifier = Modifier
                 .fillMaxWidth()
                 .animateItem(),
@@ -508,13 +467,12 @@ private fun ConditionsHeading(
 
 @Composable
 private fun ConditionTile(
-    condition: ConditionDraft,
+    condition: ConditionViewState,
     state: StepEditorViewState,
     onEvent: (StepEditorEvent) -> Unit,
     modifier: Modifier,
 ) {
-    val canRemove = condition.metric != BrewMetric.PhaseTime
-    if (canRemove) {
+    if (condition.canRemove) {
         Row(
             modifier = modifier
                 .fillMaxWidth()
@@ -560,7 +518,7 @@ private fun ConditionTile(
 
 @Composable
 private fun ConditionContent(
-    condition: ConditionDraft,
+    condition: ConditionViewState,
     state: StepEditorViewState,
     onEvent: (StepEditorEvent) -> Unit,
     modifier: Modifier = Modifier,
@@ -568,45 +526,24 @@ private fun ConditionContent(
     Column(modifier = modifier) {
         EditorChoice(
             title = stringResource(Res.string.experimental_measurement),
-            values = if (condition.metric == BrewMetric.PhaseTime) {
-                listOf(ConditionMeasure(BrewMetric.PhaseTime))
-            } else {
-                state.availableConditionMeasures
-            },
+            values = condition.availableMeasures,
             selected = condition.measure,
             modifier = Modifier.fillMaxWidth(),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             label = { it.conditionLabel() },
             icon = { it.metric.icon() },
-            experimental = { state.conditionExperimental(it) },
+            experimental = { it in state.experimentalMeasures },
             onExplain = { onEvent(StepEditorEvent.ExperimentClicked) },
-            onSelect = {
-                onEvent(
-                    StepEditorEvent.ConditionChanged(
-                        condition.copy(
-                            metric = it.metric,
-                            scope = it.scope,
-                            comparison = ThresholdComparison.Above,
-                        ),
-                    ),
-                )
-            },
+            onSelect = { onEvent(StepEditorEvent.ConditionMeasureSelected(condition.id, it)) },
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (condition.metric in PressureAndFlowMetrics) {
+            if (condition.comparison != null) {
                 FilledTonalIconButton(
-                    onClick = {
-                        val comparison = if (condition.comparison == ThresholdComparison.Above) {
-                            ThresholdComparison.Below
-                        } else {
-                            ThresholdComparison.Above
-                        }
-                        onEvent(StepEditorEvent.ConditionChanged(condition.copy(comparison = comparison)))
-                    },
+                    onClick = { onEvent(StepEditorEvent.ComparisonToggled(condition.id)) },
                     shape = MaterialTheme.shapes.large,
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -633,7 +570,7 @@ private fun ConditionContent(
             }
             EditorField(
                 value = condition.value,
-                label = condition.metric.thresholdLabel(),
+                label = stringResource(condition.label),
                 modifier = Modifier.weight(1f),
                 onClick = { onEvent(StepEditorEvent.InputClicked(StepInput.Condition(condition.id))) },
             )
@@ -673,36 +610,38 @@ private fun AddConditionButton(
 @Composable
 @GeeFlowScreenPreview
 internal fun StepEditorPreviewContent() {
-    StepEditorContent(
-        state = StepEditorViewState(
-            source = ProfileEditorViewState.Step(
-                id = 1,
-                type = StepType.Flow,
-                timeSec = 10,
-                value = 4f,
-                phaseName = "Extraction",
-                ramp = PhaseRamp(style = RampStyle.EaseIn, durationMillis = 2000),
-                exitConditions = listOf(
-                    ExitCondition(BrewMetric.PhaseTime, ThresholdComparison.Above, 10f),
-                    ExitCondition(BrewMetric.CupWeight, ThresholdComparison.Above, 10f, MeasurementScope.Step),
-                ),
-            ),
-            capabilities = ProfilingCapabilities(
-                native = NativeProfilingCapabilities(
-                    pressureLocations = setOf(PressureLocation.Pump),
-                    flow = true,
-                    pause = true,
-                    ramps = setOf(RampStyle.Instant),
-                    exitMetrics = setOf(BrewMetric.PhaseTime),
-                ),
-                livePressure = mapOf(PressureLocation.Pump to TargetRange(0f, 12f, 0.1f)),
-                liveFlow = TargetRange(0f, 12f, 0.1f),
-                livePause = true,
-                telemetry = setOf(BrewMetric.CupWeight, BrewMetric.PumpFlow, BrewMetric.PumpedVolume),
-            ),
-            pressureRange = 0f..12f,
-            flowRange = 0f..12f,
+    val step = Step(
+        id = 1,
+        type = StepType.Flow,
+        timeSec = 10,
+        value = 4f,
+        phaseName = "Extraction",
+        ramp = PhaseRamp(style = RampStyle.EaseIn, durationMillis = 2000),
+        exitConditions = listOf(
+            ExitCondition(BrewMetric.PhaseTime, ThresholdComparison.Above, 10f),
+            ExitCondition(BrewMetric.CupWeight, ThresholdComparison.Above, 10f, MeasurementScope.Step),
         ),
+    )
+    val context = StepEditorContext(
+        step = step,
+        capabilities = ProfilingCapabilities(
+            native = NativeProfilingCapabilities(
+                pressureLocations = setOf(PressureLocation.Pump),
+                flow = true,
+                pause = true,
+                ramps = setOf(RampStyle.Instant),
+                exitMetrics = setOf(BrewMetric.PhaseTime),
+            ),
+            livePressure = mapOf(PressureLocation.Pump to TargetRange(0f, 12f, 0.1f)),
+            liveFlow = TargetRange(0f, 12f, 0.1f),
+            livePause = true,
+            telemetry = setOf(BrewMetric.CupWeight, BrewMetric.PumpFlow, BrewMetric.PumpedVolume),
+        ),
+        pressureRange = 0f..12f,
+        flowRange = 0f..12f,
+    )
+    StepEditorContent(
+        state = step.toDraft().toViewState(StepEditorRules(context)),
         snackbar = remember { SnackbarHostState() },
         onEvent = {},
     )

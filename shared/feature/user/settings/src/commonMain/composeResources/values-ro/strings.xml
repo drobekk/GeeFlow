@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Ascunde barele de sistem în aplicație</string>
     <string name="user_settings_appearance_keep_screen_on">Păstrează ecranul aprins</string>
     <string name="user_settings_appearance_keep_screen_on_description">Previne oprirea ecranului cât timp aplicația este deschisă</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Doar în timpul încărcării</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Menține ecranul aprins doar când dispozitivul este conectat la o sursă de alimentare</string>
     <string name="user_settings_appearance_screensaver">Screensaver</string>
     <string name="user_settings_appearance_screensaver_description">Afișează ceasul la inactivitate</string>
     <string name="user_settings_appearance_screensaver_timeout">Timp de așteptare screensaver</string>

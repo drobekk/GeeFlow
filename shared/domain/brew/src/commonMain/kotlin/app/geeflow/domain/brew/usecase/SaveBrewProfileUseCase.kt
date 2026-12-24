@@ -3,6 +3,7 @@ package app.geeflow.domain.brew.usecase
 import app.geeflow.data.brew.BrewProfileRepository
 import app.geeflow.data.brew.model.BrewProfile
 import app.geeflow.data.brew.model.BrewProgram
+import app.geeflow.data.brew.model.CoffeeMetadata
 import app.geeflow.data.brew.model.Condition
 import app.geeflow.data.brew.model.SingleDoseSettings
 import app.geeflow.data.brew.model.validate
@@ -26,16 +27,20 @@ class SaveBrewProfileUseCase(
         finishCondition: Condition?,
         program: BrewProgram,
         singleDoseSettings: SingleDoseSettings? = null,
+        coffee: CoffeeMetadata? = null,
     ) {
         program.validate()
+        coffee?.validate()
         val userId = getSelectedUserUseCase().first()?.id ?: error("no user selected")
         val existing = brewProfileRepository.getBrewProfileById(id)
+        require(existing == null || existing.userId == userId) { "Profile belongs to another user" }
         val profile = existing?.copy(
             name = name,
             description = description,
             finishCondition = finishCondition,
             program = program,
             singleDoseSettings = singleDoseSettings ?: existing.singleDoseSettings,
+            coffee = coffee ?: existing.coffee,
         ) ?: BrewProfile(
             userId = userId,
             name = name,
@@ -44,6 +49,7 @@ class SaveBrewProfileUseCase(
             program = program,
             singleDoseSettings = singleDoseSettings ?: SingleDoseSettings(),
             position = brewProfileRepository.getBrewProfilesForUser(userId).size,
+            coffee = coffee ?: CoffeeMetadata(),
         )
         brewProfileRepository.addBrewProfile(profile)
     }

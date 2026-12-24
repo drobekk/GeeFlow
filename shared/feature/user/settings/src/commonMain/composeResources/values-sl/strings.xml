@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Skrij sistemske vrstice v aplikaciji</string>
     <string name="user_settings_appearance_keep_screen_on">Ohrani vklopljen zaslon</string>
     <string name="user_settings_appearance_keep_screen_on_description">Prepreči izklop zaslona, ko je aplikacija odprta</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Samo med polnjenjem</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Zaslon naj ostane vklopljen samo, ko je naprava priključena na napajanje</string>
     <string name="user_settings_appearance_screensaver">Ohranjevalnik zaslona</string>
     <string name="user_settings_appearance_screensaver_description">Prikaži uro ob nedejavnosti</string>
     <string name="user_settings_appearance_screensaver_timeout">Čas do ohranjevalnika</string>

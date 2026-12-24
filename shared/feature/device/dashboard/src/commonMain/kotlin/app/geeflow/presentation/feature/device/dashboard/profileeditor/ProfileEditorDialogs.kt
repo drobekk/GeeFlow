@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,26 +16,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.geeflow.data.brew.model.SingleDoseSettings
-import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorEvent.DetailsConfirmed
 import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorEvent.DialogDismissed
 import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorEvent.FinishTargetConfirmed
 import app.geeflow.ui.components.GeeFlowDialog
 import app.geeflow.ui.components.GeeFlowDialogTopBar
 import app.geeflow.ui.components.GeeFlowInputPad
-import app.geeflow.ui.components.GeeFlowOutlinedTextField
 import app.geeflow.ui.components.GeeFlowToggleListItem
 import app.geeflow.ui.components.GeeFlowValueListItem
 import app.geeflow.ui.components.HorizontalSpacer
 import app.geeflow.ui.components.VerticalSpacer
 import geeflow.shared.core.ui.generated.resources.common_apply
-import geeflow.shared.core.ui.generated.resources.common_confirm
 import geeflow.shared.core.ui.generated.resources.common_save
 import geeflow.shared.core.ui.generated.resources.unit_grams
 import geeflow.shared.core.ui.generated.resources.unit_milliliters
 import geeflow.shared.feature.device.dashboard.generated.resources.Res
-import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_details_description
-import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_details_name
-import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_details_title
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_finish_title_volume
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_finish_title_weight
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_grinding_size
@@ -56,13 +48,6 @@ internal fun ProfileEditorDialogs(
 ) {
     val onDismiss = { onEvent(DialogDismissed) }
     when (dialog) {
-        is ProfileEditorDialog.Details -> ProfileDetailsDialog(
-            currentName = viewState.profileName,
-            currentDescription = viewState.description,
-            onConfirm = { name, description -> onEvent(DetailsConfirmed(name, description)) },
-            onDismiss = onDismiss,
-        )
-
         is ProfileEditorDialog.FinishTargetValue -> FinishTargetDialog(
             dialog = dialog,
             onConfirm = { onEvent(FinishTargetConfirmed(it)) },
@@ -143,39 +128,6 @@ private fun SingleDoseDialog(
 }
 
 @Composable
-private fun ProfileDetailsDialog(
-    currentName: String,
-    currentDescription: String,
-    onConfirm: (name: String, description: String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val nameState = rememberTextFieldState(initialText = currentName)
-    val descriptionState = rememberTextFieldState(initialText = currentDescription)
-    EditorDialog(
-        onDismiss = onDismiss,
-        title = { GeeFlowDialogTopBar(stringResource(Res.string.profile_editor_details_title), onDismiss) },
-    ) {
-        GeeFlowOutlinedTextField(
-            state = nameState,
-            lineLimits = TextFieldLineLimits.SingleLine,
-            label = { Text(stringResource(Res.string.profile_editor_details_name)) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        VerticalSpacer(12.dp)
-        GeeFlowOutlinedTextField(
-            state = descriptionState,
-            lineLimits = TextFieldLineLimits.SingleLine,
-            label = { Text(stringResource(Res.string.profile_editor_details_description)) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        VerticalSpacer(24.dp)
-        ConfirmButton(enabled = nameState.text.isNotBlank()) {
-            onConfirm(nameState.text.toString(), descriptionState.text.toString())
-        }
-    }
-}
-
-@Composable
 private fun FinishTargetDialog(
     dialog: ProfileEditorDialog.FinishTargetValue,
     onConfirm: (target: Float) -> Unit,
@@ -238,13 +190,6 @@ private fun EditorDialog(
             VerticalSpacer(24.dp)
             content()
         }
-    }
-}
-
-@Composable
-private fun ColumnScope.ConfirmButton(enabled: Boolean = true, onClick: () -> Unit) {
-    Button(onClick = onClick, enabled = enabled, modifier = Modifier.align(Alignment.End)) {
-        Text(stringResource(CoreRes.string.common_confirm))
     }
 }
 

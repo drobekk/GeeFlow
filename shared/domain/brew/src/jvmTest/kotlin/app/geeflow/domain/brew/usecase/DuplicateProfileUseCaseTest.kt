@@ -2,6 +2,7 @@ package app.geeflow.domain.brew.usecase
 
 import app.geeflow.data.brew.BrewProfileRepository
 import app.geeflow.data.brew.model.BrewProfile
+import app.geeflow.data.brew.model.CoffeeMetadata
 import app.geeflow.data.brew.model.ProfileStep
 import app.geeflow.data.user.UserRepository
 import app.geeflow.data.user.model.User
@@ -26,7 +27,8 @@ class DuplicateProfileUseCaseTest {
         finishCondition = null,
         steps = listOf(ProfileStep.Pressure(30, 9f)),
         autoLinkOpen = true,
-        position = 4
+        position = 4,
+        coffee = CoffeeMetadata(coffeeName = "Guji", doseGrams = 18.0, targetYieldGrams = 36.0, rating = 4.5),
     )
 
     init {

@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Skjul systembjælker i appen</string>
     <string name="user_settings_appearance_keep_screen_on">Hold skærmen tændt</string>
     <string name="user_settings_appearance_keep_screen_on_description">Forhindrer skærmen i at slukke, mens appen er åben</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Kun under opladning</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Hold kun skærmen tændt, når enheden er tilsluttet strøm</string>
     <string name="user_settings_appearance_screensaver">Pauseskærm</string>
     <string name="user_settings_appearance_screensaver_description">Vis ur ved inaktivitet</string>
     <string name="user_settings_appearance_screensaver_timeout">Pauseskærm timeout</string>

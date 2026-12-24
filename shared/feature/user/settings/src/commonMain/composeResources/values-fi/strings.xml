@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Piilota järjestelmäpalkit sovelluksessa</string>
     <string name="user_settings_appearance_keep_screen_on">Pidä näyttö päällä</string>
     <string name="user_settings_appearance_keep_screen_on_description">Estä näytön sammuminen sovelluksen ollessa auki</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Vain latauksen aikana</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Pidä näyttö päällä vain, kun laite on kytketty virtalähteeseen</string>
     <string name="user_settings_appearance_screensaver">Näytönsäästäjä</string>
     <string name="user_settings_appearance_screensaver_description">Näytä kello lepotilassa</string>
     <string name="user_settings_appearance_screensaver_timeout">Aikakatkaisu</string>

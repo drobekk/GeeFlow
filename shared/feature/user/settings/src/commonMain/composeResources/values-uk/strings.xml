@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Приховати панелі системи в застосунку</string>
     <string name="user_settings_appearance_keep_screen_on">Не вимикати екран</string>
     <string name="user_settings_appearance_keep_screen_on_description">Не вимикати екран, поки застосунок відкритий</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Лише під час заряджання</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Не вимикати екран, лише коли пристрій підключено до джерела живлення</string>
     <string name="user_settings_appearance_screensaver">Заставка</string>
     <string name="user_settings_appearance_screensaver_description">Показувати годинник під час бездіяльності</string>
     <string name="user_settings_appearance_screensaver_timeout">Таймаут заставки</string>

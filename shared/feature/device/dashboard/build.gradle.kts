@@ -35,6 +35,7 @@ kotlin {
             implementation(libs.materialKolor)
         }
         jvmTest.dependencies {
+            implementation(libs.mockk)
             implementation(libs.compose.uiTest)
         }
     }

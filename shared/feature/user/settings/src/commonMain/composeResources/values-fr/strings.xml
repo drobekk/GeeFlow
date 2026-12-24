@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Masquer les barres système dans l’app</string>
     <string name="user_settings_appearance_keep_screen_on">Garder l’écran allumé</string>
     <string name="user_settings_appearance_keep_screen_on_description">Empêcher la mise en veille lorsque l’application est ouverte</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Uniquement en charge</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Garder l’écran allumé uniquement lorsque l’appareil est branché</string>
     <string name="user_settings_appearance_screensaver">Écran de veille</string>
     <string name="user_settings_appearance_screensaver_description">Afficher l’horloge en veille</string>
     <string name="user_settings_appearance_screensaver_timeout">Délai de veille</string>

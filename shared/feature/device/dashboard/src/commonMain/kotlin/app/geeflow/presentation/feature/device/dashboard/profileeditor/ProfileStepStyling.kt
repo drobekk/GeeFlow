@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.geeflow.data.brew.model.BrewMetric
 import app.geeflow.data.brew.model.plannedDurationMillis
 import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorViewState.FinishTarget
-import app.geeflow.presentation.feature.device.dashboard.profileeditor.ProfileEditorViewState.Step
 import app.geeflow.ui.icons.Flow
 import app.geeflow.ui.icons.GeeFlowIcon
 import app.geeflow.ui.icons.Pressure

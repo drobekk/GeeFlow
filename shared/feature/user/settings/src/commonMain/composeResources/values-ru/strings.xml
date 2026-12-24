@@ -40,6 +40,8 @@
     <string name="user_settings_appearance_full_screen_description">Скрыть панели системы в приложении</string>
     <string name="user_settings_appearance_keep_screen_on">Не выключать экран</string>
     <string name="user_settings_appearance_keep_screen_on_description">Не выключать экран, пока приложение открыто</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging">Только при зарядке</string>
+    <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Не выключать экран, только когда устройство подключено к источнику питания</string>
     <string name="user_settings_appearance_screensaver">Заставка</string>
     <string name="user_settings_appearance_screensaver_description">Показывать часы при неактивности</string>
     <string name="user_settings_appearance_screensaver_timeout">Таймаут заставки</string>

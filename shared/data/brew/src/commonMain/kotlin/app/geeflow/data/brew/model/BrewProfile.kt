@@ -14,6 +14,7 @@ data class BrewProfile(
     val singleDoseSettings: SingleDoseSettings = SingleDoseSettings(),
     val program: BrewProgram,
     val position: Int = 0,
+    val coffee: CoffeeMetadata = CoffeeMetadata(),
 ) {
     /** Convenience view for simple phase presentation and native adapters. */
     val steps: List<ProfileStep> get() = (program as? BrewProgram.Phases)?.phases.orEmpty().map { phase ->
@@ -36,6 +37,7 @@ data class BrewProfile(
         position: Int = 0,
         autoLinkOpen: Boolean = false,
         singleDoseSettings: SingleDoseSettings = SingleDoseSettings(),
+        coffee: CoffeeMetadata = CoffeeMetadata(),
     ) : this(
         id = id,
         userId = userId,
@@ -44,6 +46,7 @@ data class BrewProfile(
         finishCondition = finishCondition,
         autoLinkOpen = autoLinkOpen,
         singleDoseSettings = singleDoseSettings,
+        coffee = coffee,
         program = steps.toProgram(),
         position = position
     )

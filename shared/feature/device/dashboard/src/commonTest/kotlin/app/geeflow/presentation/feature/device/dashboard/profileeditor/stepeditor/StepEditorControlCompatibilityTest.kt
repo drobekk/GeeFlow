@@ -1,13 +1,18 @@
-package app.geeflow.presentation.feature.device.dashboard.profileeditor
+package app.geeflow.presentation.feature.device.dashboard.profileeditor.stepeditor
 
 import app.geeflow.data.brew.model.BrewMetric
+import app.geeflow.data.brew.model.ExitCondition
 import app.geeflow.data.brew.model.MeasurementScope
 import app.geeflow.data.brew.model.PhaseRamp
 import app.geeflow.data.brew.model.PressureLocation
 import app.geeflow.data.brew.model.RampStyle
+import app.geeflow.data.brew.model.ThresholdComparison
 import app.geeflow.data.device.model.NativeProfilingCapabilities
 import app.geeflow.data.device.model.ProfilingCapabilities
 import app.geeflow.data.device.model.TargetRange
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.ConditionMeasure
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.Step
+import app.geeflow.presentation.feature.device.dashboard.profileeditor.StepType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -19,8 +24,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -38,8 +42,8 @@ class StepEditorControlCompatibilityTest {
         editor.handleEvent(StepEditorEvent.RampChanged(RampStyle.Linear))
         val effect = editor.events.first()
 
-        assertEquals(RampStyle.Instant, editor.viewState.value.rampStyle)
-        assertNotNull(editor.viewState.value.toStep())
+        assertEquals(RampStyle.Instant, editor.state.ramp.style)
+        assertTrue(editor.state.canSave)
         assertEquals(StepEditorEffect.ExplainControlLock, effect)
     }
 
@@ -47,23 +51,21 @@ class StepEditorControlCompatibilityTest {
     fun `when native steps mix controls then they can still be saved`() {
         val editor = editor(otherSteps = listOf(step(2, StepType.Flow)))
 
-        val result = editor.viewState.value.toStep()
+        val canSave = editor.state.canSave
 
-        assertNotNull(result)
-        assertNull(editor.viewState.value.lockedControlType)
+        assertTrue(canSave)
     }
 
     @Test
-    fun `when a draft becomes experimental then the other native steps lock its control`() {
+    fun `when a draft becomes experimental then the other native steps lock its control`() = runTest {
         val editor = editor(otherSteps = listOf(step(2, StepType.Pressure)))
 
         editor.handleEvent(StepEditorEvent.ConditionAdded)
         editor.handleEvent(StepEditorEvent.TypeChanged(StepType.Flow))
-        val result = editor.viewState.value.toStep()
+        val result = editor.saveStep()
 
-        assertEquals(StepType.Pressure, editor.viewState.value.lockedControlType)
-        assertTrue(editor.viewState.value.isExperimental)
-        assertEquals(StepType.Pressure, result?.type)
+        assertTrue(editor.state.isExperimental)
+        assertEquals(StepType.Pressure, result.type)
     }
 
     @Test
@@ -73,16 +75,17 @@ class StepEditorControlCompatibilityTest {
             nativeExitMetrics = setOf(BrewMetric.PhaseTime, BrewMetric.PumpedVolume),
         )
         editor.handleEvent(StepEditorEvent.ConditionAdded)
-        val condition = editor.viewState.value.conditions.last()
+        val condition = editor.state.conditions.last()
 
-        editor.handleEvent(StepEditorEvent.ConditionChanged(condition.copy(scope = MeasurementScope.Step)))
+        val measure = ConditionMeasure(condition.measure.metric, MeasurementScope.Step)
+        editor.handleEvent(StepEditorEvent.ConditionMeasureSelected(condition.id, measure))
 
-        assertEquals(condition, editor.viewState.value.conditions.last())
-        assertNotNull(editor.viewState.value.toStep())
+        assertEquals(condition, editor.state.conditions.last())
+        assertTrue(editor.state.canSave)
     }
 
     @Test
-    fun `when editing the only experimental step then its saved version does not lock the draft`() {
+    fun `when editing the only experimental step then its saved version does not lock the draft`() = runTest {
         val source = step(1, StepType.Pressure).copy(
             ramp = PhaseRamp(style = RampStyle.Linear, durationMillis = 2000),
             experimental = true,
@@ -90,76 +93,75 @@ class StepEditorControlCompatibilityTest {
         val editor = editor(source = source, otherSteps = listOf(source))
 
         editor.handleEvent(StepEditorEvent.TypeChanged(StepType.Flow))
-        val result = editor.viewState.value.toStep()
+        val result = editor.saveStep()
 
-        assertNull(editor.viewState.value.lockedControlType)
-        assertEquals(StepType.Flow, result?.type)
+        assertEquals(StepType.Flow, result.type)
     }
 
     @Test
-    fun `when live mode switching is supported then mixed experimental controls remain available`() {
+    fun `when live mode switching is supported then mixed experimental controls remain available`() = runTest {
         val editor = editor(otherSteps = listOf(step(2, StepType.Flow)), liveModeSwitch = true)
 
         editor.handleEvent(StepEditorEvent.RampChanged(RampStyle.Linear))
         editor.handleEvent(StepEditorEvent.ConditionAdded)
-        val result = editor.viewState.value.toStep()
+        val result = editor.saveStep()
 
-        assertEquals(RampStyle.Linear, result?.ramp?.style)
-        assertEquals(2, result?.exitConditions?.size)
-        assertNull(editor.viewState.value.lockedControlType)
+        assertEquals(RampStyle.Linear, result.ramp.style)
+        assertEquals(2, result.exitConditions.size)
     }
 
     @Test
     fun `when other controls conflict then an experimental wait cannot be saved`() {
         val editor = editor(
-            source = step(1, StepType.Wait),
+            source = step(1, StepType.Wait).copy(
+                exitConditions = listOf(ExitCondition(BrewMetric.PumpedVolume, ThresholdComparison.Above, 40f)),
+            ),
             otherSteps = listOf(step(2, StepType.Flow), step(3, StepType.Pressure)),
         )
-        val state = editor.viewState.value
-        val invalidDraft = state.copy(conditions = state.conditions + ConditionDraft(1, BrewMetric.PumpedVolume, value = "40"))
 
-        val result = invalidDraft.toStep()
+        val canSave = editor.state.canSave
 
-        assertNull(result)
+        assertFalse(canSave)
     }
 
     @Test
-    fun `when the experimental feature is removed then native control mixing is available again`() {
+    fun `when the experimental feature is removed then native control mixing is available again`() = runTest {
         val editor = editor(otherSteps = listOf(step(2, StepType.Pressure)))
 
         editor.handleEvent(StepEditorEvent.ConditionAdded)
-        editor.handleEvent(StepEditorEvent.ConditionRemoved(editor.viewState.value.conditions.last().id))
+        editor.handleEvent(StepEditorEvent.ConditionRemoved(editor.state.conditions.last().id))
         editor.handleEvent(StepEditorEvent.TypeChanged(StepType.Flow))
-        val result = editor.viewState.value.toStep()
+        val result = editor.saveStep()
 
-        assertNull(editor.viewState.value.lockedControlType)
-        assertEquals(StepType.Flow, result?.type)
+        assertEquals(StepType.Flow, result.type)
     }
 
-    private fun step(id: Long, type: StepType) = ProfileEditorViewState.Step(id, type, timeSec = 10, value = 4f)
+    private fun step(id: Long, type: StepType) = Step(id, type, timeSec = 10, value = 4f)
 
     private fun editor(
-        source: ProfileEditorViewState.Step = step(1, StepType.Pressure),
-        otherSteps: List<ProfileEditorViewState.Step>,
+        source: Step = step(1, StepType.Pressure),
+        otherSteps: List<Step>,
         liveModeSwitch: Boolean = false,
         nativeExitMetrics: Set<BrewMetric> = setOf(BrewMetric.PhaseTime),
-    ) = StepEditorViewModel(
-        step = source,
-        capabilities = ProfilingCapabilities(
-            native = NativeProfilingCapabilities(
-                pressureLocations = setOf(PressureLocation.Pump),
-                flow = true,
-                pause = true,
-                exitMetrics = nativeExitMetrics,
+    ) = StepEditorFixture(
+        StepEditorContext(
+            step = source,
+            capabilities = ProfilingCapabilities(
+                native = NativeProfilingCapabilities(
+                    pressureLocations = setOf(PressureLocation.Pump),
+                    flow = true,
+                    pause = true,
+                    exitMetrics = nativeExitMetrics,
+                ),
+                livePressure = mapOf(PressureLocation.Pump to TargetRange(0f, 12f, 0.1f)),
+                liveFlow = TargetRange(0f, 12f, 0.1f),
+                livePause = true,
+                liveModeSwitch = liveModeSwitch,
+                telemetry = setOf(BrewMetric.PumpedVolume),
             ),
-            livePressure = mapOf(PressureLocation.Pump to TargetRange(0f, 12f, 0.1f)),
-            liveFlow = TargetRange(0f, 12f, 0.1f),
-            livePause = true,
-            liveModeSwitch = liveModeSwitch,
-            telemetry = setOf(BrewMetric.PumpedVolume),
+            pressureRange = 0f..12f,
+            flowRange = 0f..12f,
+            steps = otherSteps,
         ),
-        pressureRange = 0f..12f,
-        flowRange = 0f..12f,
-        profileSteps = otherSteps,
     )
 }

@@ -1,0 +1,10 @@
+ALTER TABLE brew_profiles ADD COLUMN coffeeName TEXT NOT NULL DEFAULT '';
+ALTER TABLE brew_profiles ADD COLUMN roaster TEXT NOT NULL DEFAULT '';
+ALTER TABLE brew_profiles ADD COLUMN doseGrams REAL;
+ALTER TABLE brew_profiles ADD COLUMN targetYieldGrams REAL;
+ALTER TABLE brew_profiles ADD COLUMN targetTimeSeconds REAL;
+ALTER TABLE brew_profiles ADD COLUMN grinderSetting TEXT NOT NULL DEFAULT '';
+ALTER TABLE brew_profiles ADD COLUMN grinderModel TEXT NOT NULL DEFAULT '';
+ALTER TABLE brew_profiles ADD COLUMN rating REAL NOT NULL DEFAULT 0;
+ALTER TABLE brew_profiles ADD COLUMN notes TEXT NOT NULL DEFAULT '';
+ALTER TABLE brew_profiles ADD COLUMN roastLevel TEXT;

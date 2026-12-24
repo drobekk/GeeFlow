@@ -47,24 +47,23 @@ import app.geeflow.platform.permissions.DeniedException
 import app.geeflow.platform.permissions.PermissionBluetoothConnect
 import app.geeflow.platform.permissions.PermissionBluetoothScan
 import app.geeflow.platform.permissions.PermissionsController
-import app.geeflow.presentation.feature.device.dashboard.ProfileEditor
+import app.geeflow.presentation.feature.device.dashboard.EditSavedProfileDetails
 import app.geeflow.presentation.feature.device.dashboard.QuickMaintenance
 import app.geeflow.presentation.feature.device.dashboard.QuickSettings
 import app.geeflow.presentation.feature.device.dashboard.components.BrewButtonState
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.AlarmClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.BrewClicked
-import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.BrewDescriptionClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.CleaningClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.ConnectedDevicesClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.ConnectionButtonClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.DeviceClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.DialogDismissed
-import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.EditProfileClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.FlowControlClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.HistoryBrewSelected
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.ManualBrewClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.OpenSystemSettingsClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.PermissionDialogResumed
+import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.ProfileDetailsClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.ProfileSelected
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.QuickSettingsClicked
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardEvent.QuickSettingsLongPressed
@@ -119,8 +118,6 @@ internal class DeviceDashboardViewModel(
 ) : BaseViewModel<DeviceDashboardViewState, DeviceDashboardViewModelEvent>(DeviceDashboardViewState()) {
 
     private var selectedProfileId: String? = null
-    private var selectedProfileName: String? = null
-    private var selectedProfileDescription: String? = null
     private var machine: Machine? = null
     private var machineBusy = false
     private var deviceConfig: DeviceState.Config? = null
@@ -168,11 +165,9 @@ internal class DeviceDashboardViewModel(
             navigate(To(QuickMaintenance(args.deviceId, event.type)))
         }
 
-        is BrewDescriptionClicked -> modify {
-            copy(dialog = Dialog.BrewDescription(brew.name, brew.description))
+        is ProfileDetailsClicked -> viewState.value.brew.profileId?.let {
+            navigateTo(EditSavedProfileDetails(it))
         }
-
-        is EditProfileClicked -> editSelectedProfile()
         is DialogDismissed -> modify { copy(dialog = null) }
         is OpenSystemSettingsClicked -> permissionsController.openAppSettings()
         is DeviceDashboardEvent.HotWaterClicked -> launchCatching(::onError) { startHotWater(args.deviceId) }
@@ -222,12 +217,6 @@ internal class DeviceDashboardViewModel(
         }
     }
 
-    private fun editSelectedProfile() {
-        val profileId = selectedProfileId?.toLongOrNull() ?: return
-        modify { copy(dialog = null) }
-        navigate(To(ProfileEditor(args.deviceId, profileId)))
-    }
-
     private fun startProfile() = launchCatching(::onError) {
         selectedProfileId
             ?.toLongOrNull()
@@ -266,9 +255,8 @@ internal class DeviceDashboardViewModel(
 
     private suspend fun selectProfile(profile: BrewProfile) {
         selectedProfileId = profile.id.toString()
-        selectedProfileName = profile.name
-        selectedProfileDescription = profile.displayDescription()
-        modify { copy(brew = Brew(name = profile.name, description = selectedProfileDescription.orEmpty())) }
+        val description = profile.displayDescription()
+        modify { copy(brew = brew.withProfile(profile.id, profile.name, description)) }
     }
 
     private fun updateMachineStateUi(state: DeviceState, hotWaterSupported: Boolean) {
@@ -354,6 +342,7 @@ internal class DeviceDashboardViewModel(
             modify {
                 copy(
                     brew = Brew(
+                        profileId = activeBrewProfile?.id,
                         name = activeBrewProfile?.name.orEmpty(),
                         description = description,
                     ),
