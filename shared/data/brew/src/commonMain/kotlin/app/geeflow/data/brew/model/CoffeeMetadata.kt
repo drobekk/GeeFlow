@@ -22,13 +22,13 @@ data class CoffeeMetadata(
         }
         require(rating.isFinite() && rating in 0.0..MAX_COFFEE_RATING.toDouble()) { "Invalid coffee rating" }
     }
+
     fun withGrinderSettings(previous: SingleDoseSettings, updated: SingleDoseSettings): CoffeeMetadata =
         if (updated.enabled && (!previous.enabled || previous.grindingSize != updated.grindingSize)) {
             copy(grinderSetting = "${updated.grindingSize} µm")
         } else {
             this
         }
-
 }
 
 @Serializable
