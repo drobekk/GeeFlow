@@ -41,6 +41,46 @@ import kotlin.time.Clock
 
 class ProfileExecutionCoordinatorTest {
     @Test
+    fun `when first telemetry resets previous shot volume then exit condition advances without stopping`() = runBlocking {
+        val fixture = Fixture()
+        fixture.device.update { it.copy(volume = 133f) }
+        fixture.telemetryDelayMillis = 500
+        fixture.firstTelemetryVolume = 0f
+        val first = BrewPhase(
+            "first",
+            control = PhaseControl.Pressure(3f),
+            maximumDurationMillis = 10000,
+            exitConditions = listOf(ExitCondition(BrewMetric.PumpedVolume, ThresholdComparison.Above, 1f)),
+        )
+        val profile = fixture.profile.copy(
+            finishCondition = Condition.Volume(33f),
+            program = BrewProgram.Phases(listOf(first, first.copy(id = "last", control = PhaseControl.Pressure(6f)))),
+        )
+
+        try {
+            fixture.coordinator.start(1, profile)
+            withTimeout(4000) { fixture.writes.first { it.isNotEmpty() } }
+            val initialTarget = fixture.writes.value.first()
+            withTimeout(4000) { fixture.device.first { it.telemetryTime != null } }
+            fixture.device.update { it.copy(volume = 1f, telemetryTime = Clock.System.now()) }
+            withTimeout(4000) { fixture.writes.first { PhaseControl.Pressure(6f) in it } }
+            val advanced = fixture.coordinator.state.value.active
+            val prematureStops = fixture.stops
+            fixture.device.update { it.copy(volume = 33f, telemetryTime = Clock.System.now()) }
+            withTimeout(4000) { fixture.coordinator.state.first { !it.active } }
+            val completed = fixture.coordinator.state.value
+
+            assertEquals(PhaseControl.Pressure(3f), initialTarget)
+            assertTrue(advanced)
+            assertEquals(0, prematureStops)
+            assertEquals("global_goal", completed.trace?.endReason)
+            assertEquals(1, fixture.stops)
+        } finally {
+            fixture.scope.cancel()
+        }
+    }
+
+    @Test
     fun `when last phase expires before global volume then keeps brewing and stops once at the goal`() = runBlocking {
         val fixture = Fixture()
         val profile = fixture.profile.copy(finishCondition = Condition.Volume(40f))
@@ -58,6 +98,35 @@ class ProfileExecutionCoordinatorTest {
 
             assertTrue(waiting)
             assertEquals(0, prematureStops)
+            assertEquals("global_goal", completed.trace?.endReason)
+            assertEquals(1, fixture.stops)
+            assertFalse(completed.stopPending)
+        } finally {
+            fixture.scope.cancel()
+        }
+    }
+
+    @Test
+    fun `when tank shortage appears mid shot then continues control and stops at the global goal`() = runBlocking {
+        val fixture = Fixture(continuous = true)
+        val profile = fixture.profile.copy(finishCondition = Condition.Volume(40f))
+
+        try {
+            fixture.coordinator.start(1, profile)
+            withTimeout(4000) { fixture.writes.first { it.isNotEmpty() } }
+            val writesBeforeAlarm = fixture.writes.value.size
+            fixture.device.update {
+                it.copy(error = DeviceError(1), waterLevelAlarm = true, volume = 10f, telemetryTime = Clock.System.now())
+            }
+            withTimeout(4000) { fixture.writes.first { it.size >= writesBeforeAlarm + 2 } }
+            val activeAtAlarm = fixture.coordinator.state.value.active
+            val stopsAtAlarm = fixture.stops
+            fixture.device.update { it.copy(volume = 40f, telemetryTime = Clock.System.now()) }
+            withTimeout(4000) { fixture.coordinator.state.first { !it.active } }
+            val completed = fixture.coordinator.state.value
+
+            assertTrue(activeAtAlarm)
+            assertEquals(0, stopsAtAlarm)
             assertEquals("global_goal", completed.trace?.endReason)
             assertEquals(1, fixture.stops)
             assertFalse(completed.stopPending)
@@ -98,6 +167,7 @@ class ProfileExecutionCoordinatorTest {
         var failStart = false
         var stopFailures = 0
         var telemetryDelayMillis = 0L
+        var firstTelemetryVolume: Float? = null
         var stops = 0
         val writes = MutableStateFlow<List<PhaseControl>>(emptyList())
         val saved = MutableStateFlow<List<BrewHistoryEntry>>(emptyList())
@@ -131,6 +201,9 @@ class ProfileExecutionCoordinatorTest {
                     if (failStart) error("start_acknowledgement_lost")
                     scope.launch {
                         delay(telemetryDelayMillis)
+                        firstTelemetryVolume?.let { volume ->
+                            device.update { it.copy(volume = volume) }
+                        }
                         while (device.value.brewStatus != DeviceState.BrewStatus.Idle) {
                             delay(50)
                             device.update { it.copy(telemetryTime = Clock.System.now()) }

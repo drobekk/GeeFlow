@@ -82,6 +82,81 @@ class DeviceErrorGuardTest {
     }
 
     @Test
+    fun `when tank shortage appears during freehand then live targets remain available`() = runTest {
+        state.value = state.value.copy(
+            brewStatus = DeviceState.BrewStatus.FreeVariable,
+            error = DeviceError(1),
+            waterLevelAlarm = true,
+        )
+        val brewing = controller.brewing
+
+        SetFreeBrewPressureUseCase(coordinator, provider)(9, 6f)
+        SetFreeBrewFlowUseCase(coordinator, provider)(9, 3f)
+
+        coVerify(exactly = 1) { brewing.setFreeBrewPressureTarget(6f) }
+        coVerify(exactly = 1) { brewing.setFreeBrewFlowTarget(3f) }
+    }
+
+    @Test
+    fun `when tank shortage is active before a shot then starting and purge remain blocked`() = runTest {
+        state.value = state.value.copy(error = DeviceError(1), waterLevelAlarm = true)
+
+        val starts = listOf(
+            runCatching { StartManualBrewingUseCase(coordinator, provider)(9) },
+            runCatching { StartFreeVariableBrewingUseCase(coordinator, provider)(9, false) },
+            runCatching { StartProfileBrewingUseCase(provider, users, coordinator)(9, profile) },
+            runCatching { StartCleaningUseCase(coordinator, maintenance, provider)(9) },
+        )
+
+        starts.forEach { assertIs<DeviceErrorException>(it.exceptionOrNull()) }
+        coVerify(exactly = 0) {
+            controller.brewing.startManualBrewing()
+            controller.brewing.startFreeVariableBrewing(any())
+            coordinator.start(any(), any())
+            controller.maintenance.startCleaning()
+        }
+    }
+
+    @Test
+    fun `when live brew has another fault or an unclassified water alarm then control stays blocked`() = runTest {
+        val faults = ((2..8) + 258).map { DeviceError(it) } + null
+        state.value = state.value.copy(brewStatus = DeviceState.BrewStatus.FreeVariable, waterLevelAlarm = true)
+
+        val failures = faults.map { fault ->
+            state.value = state.value.copy(error = fault)
+            runCatching { SetFreeBrewPressureUseCase(coordinator, provider)(9, 6f) }
+        }
+
+        failures.forEach { assertIs<DeviceErrorException>(it.exceptionOrNull()) }
+        coVerify(exactly = 0) { controller.brewing.setFreeBrewPressureTarget(any()) }
+    }
+
+    @Test
+    fun `when tank shortage occurs outside freehand then live control does not bypass the alarm`() {
+        val statuses = DeviceState.BrewStatus.entries.filterNot { it == DeviceState.BrewStatus.FreeVariable }
+
+        val failures = statuses.map { status ->
+            state.value = state.value.copy(brewStatus = status, error = DeviceError(1), waterLevelAlarm = true)
+            runCatching { controller.requireBrewControlReady(9) }
+        }
+
+        failures.forEach { assertIs<DeviceErrorException>(it.exceptionOrNull()) }
+    }
+
+    @Test
+    fun `when disconnected with tank shortage then continuing control still rejects the connection`() {
+        state.value = state.value.copy(
+            connectionStatus = DeviceState.ConnectionStatus.Disconnected,
+            brewStatus = DeviceState.BrewStatus.FreeVariable,
+            error = DeviceError(1),
+        )
+
+        val result = runCatching { controller.requireBrewControlReady(9) }
+
+        assertIs<DeviceNotConnectedException>(result.exceptionOrNull())
+    }
+
+    @Test
     fun `when legacy water alarm is cleared then allows previously blocked operation`() = runTest {
         state.value = state.value.copy(waterLevelAlarm = true)
 

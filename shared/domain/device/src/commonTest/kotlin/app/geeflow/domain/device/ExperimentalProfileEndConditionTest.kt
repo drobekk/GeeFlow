@@ -6,6 +6,7 @@ import app.geeflow.data.brew.model.BrewProfile
 import app.geeflow.data.brew.model.BrewProgram
 import app.geeflow.data.brew.model.Condition
 import app.geeflow.data.brew.model.ExitCondition
+import app.geeflow.data.brew.model.MeasurementScope
 import app.geeflow.data.brew.model.PhaseControl
 import app.geeflow.data.brew.model.PhaseRamp
 import app.geeflow.data.brew.model.RampStyle
@@ -16,6 +17,48 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class ExperimentalProfileEndConditionTest {
+    @Test
+    fun `when preparing a profile then previous shot weight cannot end the brew or skip its first phase`() {
+        val first = phase(PhaseControl.Pressure(3f)).copy(
+            exitConditions = listOf(ExitCondition(BrewMetric.CupWeight, ThresholdComparison.Above, 1f)),
+        )
+        val last = phase(PhaseControl.Pressure(6f)).copy(id = "last")
+        val engine = engine(Condition.Weight(33f), first, last)
+
+        val prepared = engine.initialTarget(telemetry(weight = 133f))
+        val started = engine.tick(1000, telemetry(weight = 0f))
+        val advanced = engine.tick(1100, telemetry(weight = 1f))
+        val completed = engine.tick(1500, telemetry(weight = 33f))
+
+        assertEquals(ProfileProgramEngine.Output(PhaseControl.Pressure(3f), first.id), prepared)
+        assertEquals(prepared, started)
+        assertEquals(ProfileProgramEngine.Output(PhaseControl.Pressure(6f), last.id), advanced)
+        assertEquals("global_goal", completed.finish)
+        assertEquals(listOf(first.id), engine.transitions.map { it.phaseId })
+    }
+
+    @Test
+    fun `when preparing a profile then step volume baseline comes from fresh telemetry`() {
+        val first = phase(PhaseControl.Pressure(3f)).copy(
+            exitConditions = listOf(
+                ExitCondition(BrewMetric.PumpedVolume, ThresholdComparison.Above, 1f, MeasurementScope.Step),
+            ),
+        )
+        val last = phase(PhaseControl.Pressure(6f)).copy(id = "last")
+        val engine = engine(Condition.Volume(33f), first, last)
+
+        val prepared = engine.initialTarget(telemetry(volume = 133f))
+        val started = engine.tick(1000, telemetry(volume = 0f))
+        val advanced = engine.tick(1100, telemetry(volume = 1f))
+        val waiting = engine.tick(1200, telemetry(volume = 2f))
+
+        assertEquals(ProfileProgramEngine.Output(PhaseControl.Pressure(3f), first.id), prepared)
+        assertEquals(prepared, started)
+        assertEquals(ProfileProgramEngine.Output(PhaseControl.Pressure(6f), last.id), advanced)
+        assertEquals(advanced, waiting)
+        assertEquals(BrewMetric.PumpedVolume, engine.transitions.single().condition?.metric)
+    }
+
     @Test
     fun `when last phase time passes before global weight then holds pressure until weight is reached`() {
         val phase = phase(PhaseControl.Pressure(6f))

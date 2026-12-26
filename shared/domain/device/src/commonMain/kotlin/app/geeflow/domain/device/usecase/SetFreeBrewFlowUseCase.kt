@@ -11,7 +11,7 @@ class SetFreeBrewFlowUseCase(
 ) {
     suspend operator fun invoke(deviceId: Long, flow: Float) = coordinator.withUnownedControl(deviceId) {
         with(provider.getController(deviceId)) {
-            requireReady(deviceId)
+            requireBrewControlReady(deviceId)
             brewing.setFreeBrewFlowTarget(flow)
         }
     }

@@ -16,6 +16,7 @@ import app.geeflow.data.device.model.DeviceState
 import app.geeflow.data.device.model.ProfileExecution
 import app.geeflow.data.device.model.requiredMetrics
 import app.geeflow.data.device.model.withValue
+import app.geeflow.domain.device.usecase.requireBrewControlReady
 import app.geeflow.domain.device.usecase.requireReady
 import app.geeflow.domain.exception.AppBackgroundedException
 import app.geeflow.domain.exception.DeviceNotConnectedException
@@ -129,11 +130,10 @@ class ProfileExecutionCoordinator(
         var reason = "user_stop"
         try {
             controller.requireReady(requireNotNull(state.value.deviceId))
-            val oldStamp = controller.deviceState.value.telemetryTime
             session = controller.profiles.openLiveSession(profile.initialControl())
             val clock = TimeSource.Monotonic.markNow()
             val engine = ProfileProgramEngine(profile)
-            val initial = engine.tick(0, controller.profiles.telemetry())
+            val initial = engine.initialTarget(controller.profiles.telemetry())
             val target = initial.target?.let(controller::quantize)
             val sent = target?.let {
                 withTimeout(TELEMETRY_TIMEOUT_MS.milliseconds) { session.applyTarget(it) }
@@ -143,12 +143,13 @@ class ProfileExecutionCoordinator(
                     state.copy(trace = state.trace?.copy(targets = listOf(EmittedTarget(0, initial.phaseId, sent))))
                 }
             }
+            val oldStamp = controller.deviceState.value.telemetryTime
             withTimeout(TELEMETRY_TIMEOUT_MS.milliseconds) {
                 controller.deviceState.first {
                     it.telemetryTime != oldStamp && controller.profiles.isLiveSessionActive(it)
                 }
             }
-            reason = initial.finish ?: controlLoop(controller, session, profile, clock, engine, target, sent)
+            reason = controlLoop(controller, session, profile, clock, engine, target, sent)
         } catch (error: CancellationException) {
             reason = error.message ?: "user_stop"
         } catch (error: Exception) {
@@ -194,7 +195,7 @@ class ProfileExecutionCoordinator(
             if (device.connectionStatus != DeviceState.ConnectionStatus.Connected) {
                 throw DeviceNotConnectedException(currentDeviceId)
             }
-            controller.requireReady(currentDeviceId)
+            controller.requireBrewControlReady(currentDeviceId)
 
             if (device.brewStatus == DeviceState.BrewStatus.Idle) return "machine_stop"
             if (!controller.profiles.isLiveSessionActive(device)) {

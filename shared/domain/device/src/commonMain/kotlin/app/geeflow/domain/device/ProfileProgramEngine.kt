@@ -40,6 +40,14 @@ class ProfileProgramEngine(private val profile: BrewProfile) {
 
     data class Output(val target: PhaseControl? = null, val phaseId: String? = null, val finish: String? = null)
 
+    /** Prepare the pump before fresh telemetry arrives without evaluating measurements from the previous shot. */
+    fun initialTarget(telemetry: BrewTelemetry): Output = when (val program = profile.program) {
+        is BrewProgram.Recording -> recording(program.recording, 0)
+        is BrewProgram.Phases -> program.phases.first().let { phase ->
+            Output(phase.control.withValue(rampStartValue(phase, telemetry)), phase.id)
+        }
+    }
+
     fun tick(elapsedMillis: Long, telemetry: BrewTelemetry): Output {
         val goal = when (val condition = profile.finishCondition) {
             is Condition.Volume -> telemetry[BrewMetric.PumpedVolume]?.let { it >= condition.target } == true
