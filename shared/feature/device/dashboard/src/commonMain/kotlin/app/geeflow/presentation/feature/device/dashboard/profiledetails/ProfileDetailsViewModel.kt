@@ -29,7 +29,9 @@ internal class ProfileDetailsViewModel(
             }
         }
         when (source) {
-            is ProfileDetailsSource.Draft -> modify { copy(initial = source.session.draft.value.details) }
+            is ProfileDetailsSource.Draft -> modify {
+                copy(initial = source.session.draft.value.details, isNewProfile = source.profileId == null)
+            }
             is ProfileDetailsSource.Saved -> launchCatching(onError = { navigateBack() }) {
                 val userId = getSelectedUser().first()?.id
                 val profile = getBrewProfile(source.profileId)
@@ -49,22 +51,25 @@ internal class ProfileDetailsViewModel(
             modify { copy(saving = false) }
             launch { emitEvent(error.toUserMessage()) }
         }) {
-            when (source) {
-                is ProfileDetailsSource.Draft -> source.session.updateDetails(details)
-                is ProfileDetailsSource.Saved -> saveDetails(source.profileId, details.name, details.description, details.coffee)
-            }
+            source.profileId?.let { saveDetails(it, details.name, details.description, details.coffee) }
+            if (source is ProfileDetailsSource.Draft) source.session.updateDetails(details)
             navigateBack()
         }
     }
 }
 
 internal sealed interface ProfileDetailsSource {
-    data class Saved(val profileId: Long) : ProfileDetailsSource
-    data class Draft(val session: ProfileEditorSession) : ProfileDetailsSource
+    val profileId: Long?
+
+    data class Saved(override val profileId: Long) : ProfileDetailsSource
+    data class Draft(val session: ProfileEditorSession) : ProfileDetailsSource {
+        override val profileId: Long? = session.args.profileId
+    }
 }
 
 internal data class ProfileDetailsViewState(
     val initial: ProfileDetails? = null,
+    val isNewProfile: Boolean = false,
     val saving: Boolean = false,
     val suggestions: ProfileSuggestions = ProfileSuggestions(),
 )

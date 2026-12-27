@@ -58,6 +58,7 @@ import app.geeflow.ui.components.GeeFlowOutlinedTextField
 import app.geeflow.ui.components.GeeFlowScaffold
 import app.geeflow.ui.components.GeeFlowValueListItem
 import app.geeflow.ui.theme.GeeFlowTheme
+import geeflow.shared.core.ui.generated.resources.common_apply
 import geeflow.shared.core.ui.generated.resources.common_cancel
 import geeflow.shared.core.ui.generated.resources.common_save
 import geeflow.shared.feature.device.dashboard.generated.resources.Res
@@ -103,6 +104,7 @@ internal fun ProfileDetailsScreen(viewModel: ProfileDetailsViewModel, navigator:
             onClose = viewModel::navigateBack,
             snackbar = snackbar,
             saving = state.saving,
+            isNewProfile = state.isNewProfile,
             suggestions = state.suggestions,
         )
     }
@@ -116,6 +118,7 @@ internal fun ProfileDetailsContent(
     onClose: () -> Unit,
     snackbar: SnackbarHostState,
     saving: Boolean = false,
+    isNewProfile: Boolean = false,
     suggestions: ProfileSuggestions = ProfileSuggestions(),
 ) {
     val name = rememberTextFieldState(initial.name)
@@ -182,7 +185,7 @@ internal fun ProfileDetailsContent(
         scrollBehavior = scrollBehavior,
         floatingActionButton = {
             GeeFlowActionFab(
-                text = stringResource(CoreRes.string.common_save),
+                text = stringResource(if (isNewProfile) CoreRes.string.common_apply else CoreRes.string.common_save),
                 loading = saving,
                 visible = dirty || saving,
                 enabled = valid,
