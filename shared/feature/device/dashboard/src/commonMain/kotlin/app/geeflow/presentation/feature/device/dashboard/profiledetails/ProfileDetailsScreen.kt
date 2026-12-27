@@ -1,6 +1,7 @@
 package app.geeflow.presentation.feature.device.dashboard.profiledetails
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -102,6 +103,7 @@ internal fun ProfileDetailsScreen(viewModel: ProfileDetailsViewModel, navigator:
             onClose = viewModel::navigateBack,
             snackbar = snackbar,
             saving = state.saving,
+            suggestions = state.suggestions,
         )
     }
 }
@@ -114,6 +116,7 @@ internal fun ProfileDetailsContent(
     onClose: () -> Unit,
     snackbar: SnackbarHostState,
     saving: Boolean = false,
+    suggestions: ProfileSuggestions = ProfileSuggestions(),
 ) {
     val name = rememberTextFieldState(initial.name)
     val description = rememberTextFieldState(initial.description)
@@ -195,48 +198,99 @@ internal fun ProfileDetailsContent(
                 .padding(bottom = GeeFlowActionFabPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(
-                Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(
-                    horizontal = GeeFlowTheme.spacing.contentHorizontal,
-                    vertical = GeeFlowTheme.spacing.contentVertical,
-                ),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                DetailsSection(stringResource(Res.string.profile_details_section_general)) {
-                    DetailsField(name, stringResource(Res.string.profile_editor_details_name), saving)
-                    DetailsField(
-                        description,
-                        stringResource(Res.string.profile_editor_details_description),
-                        saving,
-                        multiline = true,
-                    )
+            ProfileSections(
+                general = {
+                    DetailsSection(stringResource(Res.string.profile_details_section_general)) {
+                        DetailsField(name, stringResource(Res.string.profile_editor_details_name), saving)
+                        DetailsField(
+                            description,
+                            stringResource(Res.string.profile_editor_details_description),
+                            saving,
+                            multiline = true,
+                        )
+                    }
+                },
+                beans = {
+                    DetailsSection(stringResource(Res.string.profile_details_section_beans)) {
+                        DetailsField(coffee, stringResource(Res.string.profile_details_coffee), saving)
+                        ProfileSuggestionField(
+                            state = roaster,
+                            label = stringResource(Res.string.profile_details_roaster),
+                            suggestions = suggestions.roasters,
+                            enabled = !saving,
+                        )
+                        RoastLevelPicker(roastLevel, enabled = !saving, onSelected = { roastLevelName = it?.name })
+                    }
+                },
+                brewing = {
+                    DetailsSection(
+                        title = stringResource(Res.string.profile_details_section_brewing),
+                        trailingContent = { BrewRatio(draft.coffee.brewRatioText()) },
+                    ) {
+                        DetailsField(dose, stringResource(Res.string.profile_details_dose), saving, numeric = true)
+                        DetailsField(targetYield, stringResource(Res.string.profile_details_target_yield), saving, numeric = true)
+                        DetailsField(time, stringResource(Res.string.profile_details_target_time), saving, numeric = true)
+                    }
+                },
+                grinding = {
+                    DetailsSection(stringResource(Res.string.profile_details_section_grinding)) {
+                        ProfileSuggestionField(
+                            state = grinder,
+                            label = stringResource(Res.string.profile_details_grinder),
+                            suggestions = suggestions.grinders,
+                            enabled = !saving,
+                        )
+                        DetailsField(setting, stringResource(Res.string.profile_details_grinder_setting), saving)
+                    }
+                },
+                taste = {
+                    DetailsSection(stringResource(Res.string.profile_details_section_taste)) {
+                        DetailsField(notes, stringResource(Res.string.profile_details_notes), saving, multiline = true)
+                        CoffeeRating(rating, enabled = !saving, onRating = { rating = it })
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProfileSections(
+    general: @Composable () -> Unit,
+    beans: @Composable () -> Unit,
+    brewing: @Composable () -> Unit,
+    grinding: @Composable () -> Unit,
+    taste: @Composable () -> Unit,
+) {
+    BoxWithConstraints(Modifier.widthIn(max = 1440.dp).fillMaxWidth()) {
+        val paneWidth = maxWidth
+        val horizontal = if (paneWidth < 720.dp) 24.dp else GeeFlowTheme.spacing.contentHorizontal
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal, GeeFlowTheme.spacing.contentVertical),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            when {
+                paneWidth >= 1024.dp -> {
+                    SectionColumn(Modifier.weight(1f), general, taste)
+                    SectionColumn(Modifier.weight(1f), beans, grinding)
+                    SectionColumn(Modifier.weight(1f), brewing)
                 }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                DetailsSection(stringResource(Res.string.profile_details_section_beans)) {
-                    DetailsField(coffee, stringResource(Res.string.profile_details_coffee), saving)
-                    DetailsField(roaster, stringResource(Res.string.profile_details_roaster), saving)
-                    RoastLevelPicker(roastLevel, enabled = !saving, onSelected = { roastLevelName = it?.name })
+                paneWidth >= 600.dp -> {
+                    SectionColumn(Modifier.weight(1f), general, beans, grinding)
+                    SectionColumn(Modifier.weight(1f), brewing, taste)
                 }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                DetailsSection(
-                    title = stringResource(Res.string.profile_details_section_brewing),
-                    trailingContent = { BrewRatio(draft.coffee.brewRatioText()) },
-                ) {
-                    DetailsField(dose, stringResource(Res.string.profile_details_dose), saving, numeric = true)
-                    DetailsField(targetYield, stringResource(Res.string.profile_details_target_yield), saving, numeric = true)
-                    DetailsField(time, stringResource(Res.string.profile_details_target_time), saving, numeric = true)
-                }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                DetailsSection(stringResource(Res.string.profile_details_section_grinding)) {
-                    DetailsField(grinder, stringResource(Res.string.profile_details_grinder), saving)
-                    DetailsField(setting, stringResource(Res.string.profile_details_grinder_setting), saving)
-                }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                DetailsSection(stringResource(Res.string.profile_details_section_taste)) {
-                    DetailsField(notes, stringResource(Res.string.profile_details_notes), saving, multiline = true)
-                    CoffeeRating(rating, enabled = !saving, onRating = { rating = it })
-                }
+                else -> SectionColumn(Modifier.weight(1f), general, beans, brewing, grinding, taste)
             }
+        }
+    }
+}
+
+@Composable
+private fun SectionColumn(modifier: Modifier, vararg sections: @Composable () -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        sections.forEachIndexed { index, section ->
+            if (index > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            section()
         }
     }
 }
