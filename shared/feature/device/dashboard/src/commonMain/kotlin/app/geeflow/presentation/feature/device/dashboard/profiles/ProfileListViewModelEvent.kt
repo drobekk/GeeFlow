@@ -5,6 +5,8 @@ import app.geeflow.data.brew.model.PhaseTransition
 import app.geeflow.presentation.feature.device.dashboard.model.ChartData
 
 sealed interface ProfileListViewModelEvent {
+    data object PickProfileFile : ProfileListViewModelEvent
+    data class ShareProfileFile(val id: String) : ProfileListViewModelEvent
     data class SelectProfile(val id: String?) : ProfileListViewModelEvent
     data class ShowHistoryBrew(
         val name: String,

@@ -11,18 +11,23 @@ import app.geeflow.data.brew.model.BrewMetric
 import app.geeflow.data.brew.model.BrewMode
 import app.geeflow.data.brew.model.BrewProfile
 import app.geeflow.data.brew.model.toProgram
+import app.geeflow.data.brew.transfer.NewerProfileVersionException
 import app.geeflow.data.device.model.requiredMetrics
 import app.geeflow.domain.brew.usecase.BindProfileUseCase
 import app.geeflow.domain.brew.usecase.DeleteProfileUseCase
 import app.geeflow.domain.brew.usecase.DuplicateProfileUseCase
+import app.geeflow.domain.brew.usecase.ExportBrewProfileUseCase
 import app.geeflow.domain.brew.usecase.GetBrewHistoryDataUseCase
 import app.geeflow.domain.brew.usecase.GetBrewHistoryUseCase
+import app.geeflow.domain.brew.usecase.ImportBrewProfileUseCase
 import app.geeflow.domain.brew.usecase.ObserveDeviceProfileUseCase
 import app.geeflow.domain.brew.usecase.ObserveUserProfilesUseCase
+import app.geeflow.domain.brew.usecase.ProfileExport
 import app.geeflow.domain.brew.usecase.UpdateBrewProfilesPositionsUseCase
 import app.geeflow.domain.device.usecase.GetProfileSupportUseCase
 import app.geeflow.domain.device.usecase.ObserveDeviceStateUseCase
 import app.geeflow.domain.device.usecase.RunSingleDoseGrinderUseCase
+import app.geeflow.domain.user.usecase.GetSelectedUserUseCase
 import app.geeflow.navigation.destination.DeviceDashboard
 import app.geeflow.presentation.feature.device.dashboard.ProfileEditor
 import app.geeflow.presentation.feature.device.dashboard.model.ChartData
@@ -50,10 +55,15 @@ import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_
 import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_manual
 import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_profile
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_duplicate_name
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_file_error
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_grinder_settings_sent
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_imported
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_invalid_file
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_update_required
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.char
@@ -73,6 +83,9 @@ internal class ProfileListViewModel(
     private val getProfileSupport: GetProfileSupportUseCase,
     private val bindProfileUseCase: BindProfileUseCase,
     private val deleteProfileUseCase: DeleteProfileUseCase,
+    private val getSelectedUser: GetSelectedUserUseCase,
+    private val importBrewProfile: ImportBrewProfileUseCase,
+    private val exportBrewProfile: ExportBrewProfileUseCase,
     private val duplicateProfileUseCase: DuplicateProfileUseCase,
     private val runSingleDoseGrinder: RunSingleDoseGrinderUseCase,
     private val updateBrewProfilesPositionsUseCase: UpdateBrewProfilesPositionsUseCase,
@@ -84,6 +97,7 @@ internal class ProfileListViewModel(
     private var historyEntries: List<BrewHistoryEntry> = emptyList()
     private var historyEndReached = false
     private var searchQuery = ""
+    private var transferJob: Job? = null
     private var historyJob: Job? = null
     private var lastGrinderRequestMillis = 0L
 
@@ -117,12 +131,39 @@ internal class ProfileListViewModel(
         is HistoryBrewSelected -> showHistoryBrew(event.id)
         is LoadMoreHistory -> loadMoreHistory()
         is SearchQueryChanged -> searchQueryChanged(event.query)
+        ProfileListEvent.ImportProfileClicked -> emitEvent(ProfileListViewModelEvent.PickProfileFile)
+        is ProfileListEvent.ShareProfileClicked -> emitEvent(ProfileListViewModelEvent.ShareProfileFile(event.id))
         is AddProfileClicked -> navigateTo(ProfileEditor(args.deviceId))
         is BindProfileClicked -> bindProfile(event.id)
         is EditProfileClicked -> navigateTo(ProfileEditor(args.deviceId, event.id.toLongOrNull()))
         is DuplicateProfileClicked -> duplicateProfile(event.id)
         is RemoveProfileClicked -> removeProfile(event.id)
         is Reordered -> reorderProfiles(event.from, event.to)
+    }
+
+    fun importProfile(pick: suspend () -> String?) = transfer {
+        val userId = getSelectedUser().first()?.id ?: error("No user selected")
+        val json = pick() ?: return@transfer
+        val name = importBrewProfile(json, userId)
+        emitEvent(ShowSnackbar(getString(Res.string.profile_list_imported, name)))
+    }
+
+    fun shareProfile(id: String, share: suspend (ProfileExport) -> Unit) = transfer {
+        share(exportBrewProfile(id.toLong()))
+    }
+
+    private fun transfer(block: suspend () -> Unit) {
+        if (transferJob?.isActive == true) return
+        transferJob = launchCatching(::onTransferError) { block() }
+    }
+
+    private fun onTransferError(error: Throwable) {
+        val message = when (error) {
+            is NewerProfileVersionException -> Res.string.profile_list_update_required
+            is IllegalArgumentException -> Res.string.profile_list_invalid_file
+            else -> Res.string.profile_list_file_error
+        }
+        launch { emitEvent(ShowSnackbar(getString(message))) }
     }
 
     private fun toggleHistory() {

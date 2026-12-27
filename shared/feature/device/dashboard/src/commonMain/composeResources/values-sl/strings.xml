@@ -31,6 +31,13 @@
     <string name="profile_list_bind">Dodeli profil</string>
     <string name="profile_list_show_history">Zgodovina</string>
     <string name="profile_list_show_profiles">Profili</string>
+    <string name="profile_list_share">Deli profil</string>
+    <string name="profile_list_import">Uvozi profil</string>
+    <string name="profile_list_import_hint">Ne najdete profila? Tapnite + za nov profil ali pridržite + za uvoz iz datoteke.</string>
+    <string name="profile_list_imported">Uvožen profil %1$s</string>
+    <string name="profile_list_invalid_file">Neveljavna datoteka profila</string>
+    <string name="profile_list_update_required">Posodobite GeeFlow za uvoz tega profila</string>
+    <string name="profile_list_file_error">Datoteke profila ni bilo mogoče prebrati ali shraniti</string>
     <string name="profile_list_add_profile">Dodaj profil</string>
     <string name="brew_history_empty">Ni še zabeleženih ekstrakcij</string>
     <string name="brew_history_manual">Ročna ekstrakcija</string>

@@ -31,6 +31,13 @@
     <string name="profile_list_bind">Tildel profil</string>
     <string name="profile_list_show_history">Vis historik</string>
     <string name="profile_list_show_profiles">Vis profiler</string>
+    <string name="profile_list_share">Del profil</string>
+    <string name="profile_list_import">Importér profil</string>
+    <string name="profile_list_import_hint">Kan du ikke finde profilen? Tryk på + for at oprette en ny, eller hold + nede for at importere fra en fil.</string>
+    <string name="profile_list_imported">Profilen %1$s er importeret</string>
+    <string name="profile_list_invalid_file">Ugyldig profilfil</string>
+    <string name="profile_list_update_required">Opdater GeeFlow for at importere denne profil</string>
+    <string name="profile_list_file_error">Kunne ikke læse eller gemme profilfilen</string>
     <string name="profile_list_add_profile">Tilføj profil</string>
     <string name="brew_history_empty">Ingen bryg optaget endnu</string>
     <string name="brew_history_manual">Manuelt bryg</string>

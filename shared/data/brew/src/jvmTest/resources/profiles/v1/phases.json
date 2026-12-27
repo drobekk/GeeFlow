@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "profile": {
+    "name": "Espresso",
+    "description": "18 in 36 out",
+    "program": {
+      "type": "phases",
+      "phases": [
+        {
+          "id": "first",
+          "name": "Extraction",
+          "control": {
+            "type": "pressure",
+            "bar": 9.0,
+            "location": "Group"
+          },
+          "maximumDurationMillis": 30000,
+          "minimumDurationMillis": 1000,
+          "ramp": {
+            "style": "Linear",
+            "durationMillis": 500,
+            "start": "CurrentMeasurement"
+          },
+          "exitConditions": [
+            {
+              "metric": "CupWeight",
+              "comparison": "Above",
+              "threshold": 35.0,
+              "scope": "Step"
+            }
+          ],
+          "conditionOperator": "And"
+        },
+        {
+          "id": "pause",
+          "name": "",
+          "control": {
+            "type": "pump_pause"
+          },
+          "maximumDurationMillis": 1000,
+          "minimumDurationMillis": 0,
+          "ramp": {
+            "style": "Instant",
+            "durationMillis": 0,
+            "start": "PreviousTarget"
+          },
+          "exitConditions": [],
+          "conditionOperator": "Or"
+        },
+        {
+          "id": "last",
+          "name": "",
+          "control": {
+            "type": "flow",
+            "millilitresPerSecond": 2.0
+          },
+          "maximumDurationMillis": 1000,
+          "minimumDurationMillis": 0,
+          "ramp": {
+            "style": "Instant",
+            "durationMillis": 0,
+            "start": "PreviousTarget"
+          },
+          "exitConditions": [],
+          "conditionOperator": "Or"
+        }
+      ],
+      "version": 1
+    },
+    "finishCondition": {
+      "type": "volume",
+      "target": 45.0
+    },
+    "singleDoseSettings": {
+      "enabled": true,
+      "grindingSize": 202,
+      "grindingSpeed": 800
+    },
+    "coffee": {
+      "coffeeName": "Geisha",
+      "roaster": "Ada",
+      "doseGrams": 18.0,
+      "targetYieldGrams": 36.0,
+      "targetTimeSeconds": 30.0,
+      "grinderSetting": "4.2",
+      "grinderModel": "Mini",
+      "rating": 4.5,
+      "notes": "Żółć",
+      "roastLevel": "UltraLight"
+    }
+  }
+}

@@ -10,11 +10,15 @@ sealed interface BrewProgram {
 
     @Serializable
     @SerialName("phases")
-    data class Phases(val phases: List<BrewPhase>, override val version: Int = 1) : BrewProgram
+    data class Phases(val phases: List<BrewPhase>, override val version: Int = CURRENT_VERSION) : BrewProgram
 
     @Serializable
     @SerialName("recording")
-    data class Recording(val recording: FreeHandRecording, override val version: Int = 1) : BrewProgram
+    data class Recording(val recording: FreeHandRecording, override val version: Int = CURRENT_VERSION) : BrewProgram
+
+    companion object {
+        const val CURRENT_VERSION = 1
+    }
 }
 
 @Serializable
@@ -107,7 +111,7 @@ fun List<ProfileStep>.toProgram(): BrewProgram.Phases = BrewProgram.Phases(
 )
 
 fun BrewProgram.validate() {
-    require(version == 1) { "Unsupported program version: $version" }
+    require(version == BrewProgram.CURRENT_VERSION) { "Unsupported program version: $version" }
     when (this) {
         is BrewProgram.Recording -> recording.playbackPoints()
         is BrewProgram.Phases -> {

@@ -47,10 +47,14 @@ import app.geeflow.presentation.feature.device.dashboard.model.chartModel
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileList
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListEvent
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListViewModel
+import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListViewModelEvent.PickProfileFile
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListViewModelEvent.SelectProfile
+import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListViewModelEvent.ShareProfileFile
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListViewModelEvent.ShowHistoryBrew
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListViewModelEvent.ShowSnackbar
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListViewState
+import app.geeflow.presentation.feature.device.dashboard.profiles.pickProfileJson
+import app.geeflow.presentation.feature.device.dashboard.profiles.shareProfileFile
 import app.geeflow.ui.EventsDispatcher
 import app.geeflow.ui.GeeFlowInsets
 import app.geeflow.ui.components.HorizontalSpacer
@@ -91,6 +95,8 @@ internal fun DeviceDashboardScreen(
 
     EventsDispatcher(profileListViewModel.events) {
         when (it) {
+            is PickProfileFile -> profileListViewModel.importProfile(::pickProfileJson)
+            is ShareProfileFile -> profileListViewModel.shareProfile(it.id, ::shareProfileFile)
             is SelectProfile -> viewModel.handleEvent(DeviceDashboardEvent.ProfileSelected(it.id))
             is ShowHistoryBrew -> {
                 viewModel.handleEvent(

@@ -76,6 +76,7 @@ android {
 
 dependencies {
     implementation(projects.shared.app)
+    implementation(libs.filekit.dialogs.compose)
     implementation(platform(libs.androidx.compose.bom))
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.tooling.preview)

@@ -31,6 +31,13 @@
     <string name="profile_list_bind">Asociază profilul</string>
     <string name="profile_list_show_history">Istoric</string>
     <string name="profile_list_show_profiles">Profiluri</string>
+    <string name="profile_list_share">Distribuie profilul</string>
+    <string name="profile_list_import">Importă profilul</string>
+    <string name="profile_list_import_hint">Nu găsești profilul? Apasă + pentru a crea unul nou sau ține apăsat + pentru a importa dintr-un fișier.</string>
+    <string name="profile_list_imported">S-a importat profilul %1$s</string>
+    <string name="profile_list_invalid_file">Fișier de profil nevalid</string>
+    <string name="profile_list_update_required">Actualizează GeeFlow pentru a importa acest profil</string>
+    <string name="profile_list_file_error">Fișierul de profil nu a putut fi citit sau salvat</string>
     <string name="profile_list_add_profile">Adaugă profil</string>
     <string name="brew_history_empty">Nicio extracție înregistrată</string>
     <string name="brew_history_manual">Extracție manuală</string>

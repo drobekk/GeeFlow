@@ -31,6 +31,13 @@
     <string name="profile_list_bind">Привязать профиль</string>
     <string name="profile_list_show_history">История</string>
     <string name="profile_list_show_profiles">Профили</string>
+    <string name="profile_list_share">Поделиться профилем</string>
+    <string name="profile_list_import">Импортировать профиль</string>
+    <string name="profile_list_import_hint">Не нашли профиль? Нажмите +, чтобы создать новый, или удерживайте +, чтобы импортировать профиль из файла.</string>
+    <string name="profile_list_imported">Импортирован профиль %1$s</string>
+    <string name="profile_list_invalid_file">Некорректный файл профиля</string>
+    <string name="profile_list_update_required">Обновите GeeFlow для импорта этого профиля</string>
+    <string name="profile_list_file_error">Не удалось прочитать или сохранить файл профиля</string>
     <string name="profile_list_add_profile">Добавить профиль</string>
     <string name="brew_history_empty">Нет сохраненных экстракций</string>
     <string name="brew_history_manual">Ручной пролив</string>

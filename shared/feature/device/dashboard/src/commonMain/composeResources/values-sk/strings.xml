@@ -31,6 +31,13 @@
     <string name="profile_list_bind">Priradiť profil</string>
     <string name="profile_list_show_history">História</string>
     <string name="profile_list_show_profiles">Profily</string>
+    <string name="profile_list_share">Zdieľať profil</string>
+    <string name="profile_list_import">Importovať profil</string>
+    <string name="profile_list_import_hint">Neviete nájsť profil? Ťuknutím na + vytvoríte nový alebo podržaním + importujete profil zo súboru.</string>
+    <string name="profile_list_imported">Importovaný profil %1$s</string>
+    <string name="profile_list_invalid_file">Neplatný súbor profilu</string>
+    <string name="profile_list_update_required">Na import tohto profilu aktualizujte GeeFlow</string>
+    <string name="profile_list_file_error">Súbor profilu sa nepodarilo prečítať alebo uložiť</string>
     <string name="profile_list_add_profile">Pridať profil</string>
     <string name="brew_history_empty">Zatiaľ žiadne záznamy extrakcií</string>
     <string name="brew_history_manual">Manuálna príprava</string>

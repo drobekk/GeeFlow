@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "profile": {
+    "name": "Freehand",
+    "description": "",
+    "program": {
+      "type": "recording",
+      "recording": {
+        "controlMode": "Flow",
+        "samples": [
+          {
+            "elapsedMillis": 0,
+            "data": {
+              "pressure": 3.0,
+              "weight": 0.0,
+              "volume": 0.0,
+              "flowRate": 2.5,
+              "weightRate": 0.0
+            }
+          },
+          {
+            "elapsedMillis": 735,
+            "data": {
+              "pressure": 5.0,
+              "weight": 1.5,
+              "volume": 2.0,
+              "flowRate": 3.5,
+              "weightRate": 1.25
+            }
+          }
+        ]
+      },
+      "version": 1
+    },
+    "finishCondition": null,
+    "singleDoseSettings": {
+      "enabled": false,
+      "grindingSize": 300,
+      "grindingSpeed": 500
+    },
+    "coffee": {
+      "coffeeName": "",
+      "roaster": "",
+      "doseGrams": null,
+      "targetYieldGrams": null,
+      "targetTimeSeconds": null,
+      "grinderSetting": "",
+      "grinderModel": "",
+      "rating": 0.0,
+      "notes": "",
+      "roastLevel": null
+    }
+  }
+}

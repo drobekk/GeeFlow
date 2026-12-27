@@ -31,6 +31,13 @@
     <string name="profile_list_bind">Profiel toewijzen</string>
     <string name="profile_list_show_history">Geschiedenis tonen</string>
     <string name="profile_list_show_profiles">Profielen tonen</string>
+    <string name="profile_list_share">Profiel delen</string>
+    <string name="profile_list_import">Profiel importeren</string>
+    <string name="profile_list_import_hint">Kun je het profiel niet vinden? Tik op + om er een te maken of houd + ingedrukt om er een uit een bestand te importeren.</string>
+    <string name="profile_list_imported">Profiel %1$s geïmporteerd</string>
+    <string name="profile_list_invalid_file">Ongeldig profielbestand</string>
+    <string name="profile_list_update_required">Werk GeeFlow bij om dit profiel te importeren</string>
+    <string name="profile_list_file_error">Kan het profielbestand niet lezen of opslaan</string>
     <string name="profile_list_add_profile">Profiel toevoegen</string>
     <string name="brew_history_empty">Nog geen zetsessies vastgelegd</string>
     <string name="brew_history_manual">Handmatige extractie</string>

@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Box
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -69,6 +71,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType.Companion.LongPress
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewWrapper
@@ -89,12 +92,16 @@ import app.geeflow.ui.theme.GeeFlowPreviewWrapper
 import app.geeflow.ui.theme.disabled
 import geeflow.shared.feature.device.dashboard.generated.resources.Res
 import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_empty
+import geeflow.shared.feature.device.dashboard.generated.resources.device_dashboard_edit_profile
 import geeflow.shared.feature.device.dashboard.generated.resources.experimental_title
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_add_profile
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_bind
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_delete
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_duplicate
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_import
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_import_hint
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_search
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_share
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_show_history
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_show_profiles
 import kotlinx.coroutines.delay
@@ -201,7 +208,10 @@ private fun ProfilesColumn(
     val reorderableState = rememberReorderableLazyListState(
         lazyListState = lazyListState,
         onMove = { from, to ->
-            onEvent(ProfileListEvent.Reordered(from.index, to.index))
+            val source = viewState.profiles.indexOfFirst { it.id == from.key }
+            val target = viewState.profiles.indexOfFirst { it.id == to.key }
+            if (source < 0 || target < 0) return@rememberReorderableLazyListState
+            onEvent(ProfileListEvent.Reordered(source, target))
             haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
         },
     )
@@ -232,6 +242,21 @@ private fun ProfilesColumn(
                         ),
                 )
             }
+        }
+        item(key = "import-profile") {
+            val label = stringResource(Res.string.profile_list_import)
+            Text(
+                text = stringResource(Res.string.profile_list_import_hint),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClickLabel = label) {
+                        onEvent(ProfileListEvent.ImportProfileClicked)
+                    }
+                    .padding(16.dp),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -385,8 +410,17 @@ private fun BottomBar(
                     )
                 }
                 AnimatedVisibility(!historyShown) {
-                    IconButton(
-                        onClick = { onEvent(ProfileListEvent.AddProfileClicked) },
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .combinedClickable(
+                                role = Role.Button,
+                                onLongClickLabel = stringResource(Res.string.profile_list_import),
+                                onLongClick = { onEvent(ProfileListEvent.ImportProfileClicked) },
+                                onClick = { onEvent(ProfileListEvent.AddProfileClicked) },
+                            ),
+                        contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painter = rememberVectorPainter(Icons.Filled.Add),
@@ -489,7 +523,7 @@ private fun SearchBar(
                 ) {
                     Icon(
                         painter = rememberVectorPainter(Icons.Filled.Search),
-                        contentDescription = null,
+                        contentDescription = stringResource(Res.string.profile_list_search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -562,6 +596,14 @@ private fun ProfileItemRevealContent(
             )
         }
         IconButton(
+            onClick = { onEvent(ProfileListEvent.ShareProfileClicked(profile.id)) },
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Share,
+                contentDescription = stringResource(Res.string.profile_list_share),
+            )
+        }
+        IconButton(
             onClick = { onEvent(ProfileListEvent.DuplicateProfileClicked(profile.id)) },
             colors = IconButtonDefaults.iconButtonColors(
                 contentColor = MaterialTheme.colorScheme.secondary,
@@ -580,7 +622,7 @@ private fun ProfileItemRevealContent(
         ) {
             Icon(
                 painter = rememberVectorPainter(Icons.Filled.Edit),
-                contentDescription = stringResource(Res.string.profile_list_search),
+                contentDescription = stringResource(Res.string.device_dashboard_edit_profile),
             )
         }
         IconButton(

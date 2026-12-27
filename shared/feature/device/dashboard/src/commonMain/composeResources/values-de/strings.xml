@@ -31,6 +31,13 @@
     <string name="profile_list_bind">Profil zuweisen</string>
     <string name="profile_list_show_history">Verlauf anzeigen</string>
     <string name="profile_list_show_profiles">Profile anzeigen</string>
+    <string name="profile_list_share">Profil teilen</string>
+    <string name="profile_list_import">Profil importieren</string>
+    <string name="profile_list_import_hint">Profil nicht gefunden? Tippe auf +, um ein Profil zu erstellen, oder halte + gedrückt, um eines aus einer Datei zu importieren.</string>
+    <string name="profile_list_imported">Profil %1$s importiert</string>
+    <string name="profile_list_invalid_file">Ungültige Profildatei</string>
+    <string name="profile_list_update_required">Aktualisiere GeeFlow, um dieses Profil zu importieren</string>
+    <string name="profile_list_file_error">Profildatei konnte nicht gelesen oder gespeichert werden</string>
     <string name="profile_list_add_profile">Profil hinzufügen</string>
     <string name="brew_history_empty">Noch keine Bezüge aufgezeichnet</string>
     <string name="brew_history_manual">Manueller Bezug</string>
