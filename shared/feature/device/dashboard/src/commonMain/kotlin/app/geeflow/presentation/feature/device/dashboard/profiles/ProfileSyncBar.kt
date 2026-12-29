@@ -46,6 +46,7 @@ import geeflow.shared.core.ui.generated.resources.Res
 import geeflow.shared.core.ui.generated.resources.dav_error
 import geeflow.shared.core.ui.generated.resources.dav_refresh
 import geeflow.shared.core.ui.generated.resources.dav_success
+import geeflow.shared.core.ui.generated.resources.profile_limit_exceeded
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
@@ -142,6 +143,7 @@ private fun RefreshIconButton(
     val description = when (result) {
         null -> null
         SyncResult.Success -> stringResource(Res.string.dav_success)
+        SyncResult.TooLarge -> stringResource(Res.string.profile_limit_exceeded)
         else -> stringResource(Res.string.dav_error)
     }
 

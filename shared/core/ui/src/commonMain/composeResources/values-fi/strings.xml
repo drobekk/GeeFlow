@@ -88,4 +88,8 @@
     <string name="dav_refresh">Päivitä nyt</string>
     <string name="dav_success">Profiilit synkronoitu</string>
     <string name="dav_error">Synkronointi epäonnistui. Tarkista palvelin ja yhteys.</string>
+    <string name="profile_limit_exceeded">Raja ylittyi. Enintään 4 MiB profiilia kohti, 16 MiB kokoelmaa kohti ja 1 000 profiilia ZIP-tiedostossa.</string>
+    <string name="profile_list_invalid_file">Virheellinen profiilitiedosto</string>
+    <string name="profile_list_update_required">Tuo tämä profiili päivittämällä GeeFlow</string>
+    <string name="profile_list_file_error">Profiilitiedoston lukeminen tai tallentaminen epäonnistui</string>
 </resources>

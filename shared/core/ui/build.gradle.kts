@@ -9,7 +9,10 @@ compose.resources {
 
 kotlin {
     sourceSets {
+        androidMain.get().kotlin.srcDir("src/mobileMain/kotlin")
+        iosMain.get().kotlin.srcDir("src/mobileMain/kotlin")
         commonMain.dependencies {
+            implementation(libs.filekit.dialogs.compose)
             implementation(libs.compose.material3.adaptive)
             implementation(libs.jetbrains.material3.adaptiveNavigation3)
             implementation(libs.compose.material.icons.extended)

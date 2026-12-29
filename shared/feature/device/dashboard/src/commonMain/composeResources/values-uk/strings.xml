@@ -35,9 +35,6 @@
     <string name="profile_list_import">Імпортувати профіль</string>
     <string name="profile_list_import_hint">Не знайшли профіль? Натисніть +, щоб створити новий, або утримуйте +, щоб імпортувати профіль із файлу.</string>
     <string name="profile_list_imported">Імпортовано профіль %1$s</string>
-    <string name="profile_list_invalid_file">Некоректний файл профілю</string>
-    <string name="profile_list_update_required">Оновіть GeeFlow для імпорту цього профілю</string>
-    <string name="profile_list_file_error">Не вдалося прочитати або зберегти файл профілю</string>
     <string name="profile_list_add_profile">Додати профіль</string>
     <string name="brew_history_empty">Немає збережених екстракцій</string>
     <string name="brew_history_manual">Ручний пролив</string>

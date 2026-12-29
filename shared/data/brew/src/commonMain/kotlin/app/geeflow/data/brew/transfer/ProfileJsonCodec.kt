@@ -6,6 +6,7 @@ import app.geeflow.data.brew.model.CoffeeMetadata
 import app.geeflow.data.brew.model.Condition
 import app.geeflow.data.brew.model.SingleDoseSettings
 import app.geeflow.data.brew.model.validate
+import app.geeflow.domain.exception.NewerProfileVersionException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -19,23 +20,28 @@ object ProfileJsonCodec {
     private const val VERSION = 1
     private val json = Json { encodeDefaults = true }
 
+    private fun BrewProfile.payload() = ProfilePayloadV1(
+        name = name,
+        description = description,
+        program = program,
+        finishCondition = finishCondition,
+        singleDoseSettings = singleDoseSettings,
+        coffee = coffee,
+    )
+
+    internal fun sameContent(first: BrewProfile, second: BrewProfile): Boolean =
+        first.payload() == second.payload()
+
     fun encode(profile: BrewProfile): String {
-        val payload = ProfilePayloadV1(
-            name = profile.name,
-            description = profile.description,
-            program = profile.program,
-            finishCondition = profile.finishCondition,
-            singleDoseSettings = profile.singleDoseSettings,
-            coffee = profile.coffee,
-        )
+        val payload = profile.payload()
         payload.validate()
         return json.encodeToString(ProfileFileV1(VERSION, payload)).also {
-            require(it.encodeToByteArray().size <= MAX_FILE_BYTES)
+            ProfileLimits.check(it.encodeToByteArray().size <= MAX_FILE_BYTES)
         }
     }
 
     fun decode(content: String, userId: Long): BrewProfile {
-        require(content.length <= MAX_FILE_BYTES)
+        ProfileLimits.check(content.length <= MAX_FILE_BYTES)
         val root = json.parseToJsonElement(content).jsonObject
         root.checkVersion(VERSION)
         val program = requireNotNull(root["profile"]?.jsonObject?.get("program")).jsonObject
@@ -60,8 +66,6 @@ object ProfileJsonCodec {
         require(version.int == current)
     }
 }
-
-class NewerProfileVersionException : IllegalArgumentException()
 
 @Serializable
 private data class ProfileFileV1(val version: Int, val profile: ProfilePayloadV1)

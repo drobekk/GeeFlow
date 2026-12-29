@@ -5,11 +5,12 @@ import app.geeflow.data.brew.sync.WebDavClient
 import app.geeflow.data.brew.sync.WebDavError
 import app.geeflow.data.brew.sync.WebDavException
 import app.geeflow.data.brew.sync.merge
-import app.geeflow.data.brew.transfer.NewerProfileVersionException
 import app.geeflow.data.device.DeviceRepository
 import app.geeflow.data.user.UserRepository
 import app.geeflow.data.user.UserSettingsRepository
 import app.geeflow.data.user.model.WebDavSettings
+import app.geeflow.domain.exception.NewerProfileVersionException
+import app.geeflow.domain.exception.ProfileLimitExceededException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -184,12 +185,14 @@ enum class SyncResult {
     Success,
     Access,
     Invalid,
+    TooLarge,
     Update,
     NoETag,
     Unavailable,
 }
 
 private fun Exception.result() = when (this) {
+    is ProfileLimitExceededException -> SyncResult.TooLarge
     is NewerProfileVersionException -> SyncResult.Update
     is IllegalArgumentException -> SyncResult.Invalid
     is WebDavException -> when (reason) {

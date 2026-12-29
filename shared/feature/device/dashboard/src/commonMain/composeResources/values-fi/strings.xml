@@ -35,9 +35,6 @@
     <string name="profile_list_import">Tuo profiili</string>
     <string name="profile_list_import_hint">Etkö löydä profiilia? Luo uusi napauttamalla + tai tuo profiili tiedostosta painamalla + pitkään.</string>
     <string name="profile_list_imported">Profiili %1$s tuotu</string>
-    <string name="profile_list_invalid_file">Virheellinen profiilitiedosto</string>
-    <string name="profile_list_update_required">Tuo tämä profiili päivittämällä GeeFlow</string>
-    <string name="profile_list_file_error">Profiilitiedoston lukeminen tai tallentaminen epäonnistui</string>
     <string name="profile_list_add_profile">Lisää profiili</string>
     <string name="brew_history_empty">Ei tallennettuja uuttoja</string>
     <string name="brew_history_manual">Manuaaliuutto</string>

@@ -11,10 +11,7 @@ koinCompiler {
 
 kotlin {
     sourceSets {
-        androidMain.get().kotlin.srcDir("src/mobileMain/kotlin")
-        iosMain.get().kotlin.srcDir("src/mobileMain/kotlin")
         commonMain.dependencies {
-            implementation(libs.filekit.dialogs.compose)
             implementation(projects.shared.core.navigation)
             implementation(projects.shared.core.presentation)
             implementation(projects.shared.core.ui)

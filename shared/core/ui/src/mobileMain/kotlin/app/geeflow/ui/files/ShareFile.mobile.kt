@@ -1,6 +1,5 @@
-package app.geeflow.presentation.feature.device.dashboard.profiles
+package app.geeflow.ui.files
 
-import app.geeflow.domain.brew.usecase.ProfileExport
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.cacheDir
 import io.github.vinceglb.filekit.createDirectories
@@ -18,7 +17,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.uuid.Uuid
 
 @Suppress("InjectDispatcher")
-internal actual suspend fun shareProfileFile(export: ProfileExport) {
+actual suspend fun shareFile(fileName: String, data: ByteArray) {
     val file = withContext(Dispatchers.IO) {
         val root = FileKit.cacheDir / "profile-shares"
         root.createDirectories()
@@ -27,7 +26,7 @@ internal actual suspend fun shareProfileFile(export: ProfileExport) {
         root.list().filter { it.lastModified() < cutoff }.forEach { it.delete(recursively = true) }
         val directory = root / Uuid.random().toString()
         directory.createDirectories()
-        (directory / export.fileName).also { it.write(export.json.encodeToByteArray()) }
+        (directory / fileName).also { it.write(data) }
     }
     FileKit.shareFile(file)
 }

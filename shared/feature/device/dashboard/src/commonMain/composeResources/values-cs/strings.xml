@@ -35,9 +35,6 @@
     <string name="profile_list_import">Importovat profil</string>
     <string name="profile_list_import_hint">Nemůžete najít profil? Klepnutím na + vytvoříte nový, podržením + importujete profil ze souboru.</string>
     <string name="profile_list_imported">Importován profil %1$s</string>
-    <string name="profile_list_invalid_file">Neplatný soubor profilu</string>
-    <string name="profile_list_update_required">Pro import tohoto profilu aktualizujte GeeFlow</string>
-    <string name="profile_list_file_error">Soubor profilu se nepodařilo přečíst nebo uložit</string>
     <string name="profile_list_add_profile">Přidat profil</string>
     <string name="brew_history_empty">Zatím žádné záznamy extrakcí</string>
     <string name="brew_history_manual">Manuální příprava</string>

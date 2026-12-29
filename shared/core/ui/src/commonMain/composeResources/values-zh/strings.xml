@@ -98,4 +98,8 @@
     <string name="dav_refresh">立即刷新</string>
     <string name="dav_success">配置文件已同步</string>
     <string name="dav_error">同步失败。请检查服务器和网络连接。</string>
+    <string name="profile_limit_exceeded">已超出限制。每个配置文件最多 4 MiB，每个集合最多 16 MiB，每个 ZIP 最多包含 1000 个配置文件。</string>
+    <string name="profile_list_invalid_file">配置文件无效</string>
+    <string name="profile_list_update_required">请更新 GeeFlow 以导入此配置文件</string>
+    <string name="profile_list_file_error">无法读取或保存配置文件</string>
 </resources>

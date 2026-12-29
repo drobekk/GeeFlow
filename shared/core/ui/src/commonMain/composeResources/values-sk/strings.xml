@@ -90,4 +90,8 @@
     <string name="dav_refresh">Obnoviť teraz</string>
     <string name="dav_success">Profily synchronizované</string>
     <string name="dav_error">Synchronizácia zlyhala. Skontrolujte server a pripojenie.</string>
+    <string name="profile_limit_exceeded">Prekročený limit. Najviac 4 MiB na profil, 16 MiB na kolekciu a 1 000 profilov v súbore ZIP.</string>
+    <string name="profile_list_invalid_file">Neplatný súbor profilu</string>
+    <string name="profile_list_update_required">Na import tohto profilu aktualizujte GeeFlow</string>
+    <string name="profile_list_file_error">Súbor profilu sa nepodarilo prečítať alebo uložiť</string>
 </resources>

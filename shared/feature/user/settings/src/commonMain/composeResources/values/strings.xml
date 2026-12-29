@@ -68,8 +68,6 @@
     <string name="user_settings_brewing_temperature_unit_celsius">Celsius (°C)</string>
     <string name="user_settings_brewing_temperature_unit_fahrenheit">Fahrenheit (°F)</string>
     <string name="user_settings_brewing_restore_default_profiles">Restore Default Profiles</string>
-    <string name="user_settings_brewing_restore_default_profiles_description">Reset brewing profiles to factory settings</string>
-    <string name="user_settings_brewing_restore_default_profiles_confirmation">This will reset all brewing profiles to their factory defaults. This action cannot be undone.</string>
 
     <!-- About Settings -->
     <string name="user_settings_about_title">About</string>
@@ -84,6 +82,25 @@
     <string name="user_settings_about_version">Version</string>
     <string name="user_settings_appearance_keep_screen_on_only_while_charging">Only While Charging</string>
     <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Keep the screen on only when the device is connected to power</string>
+    <string name="profiles_zip">ZIP</string>
+    <string name="profiles_formats">ZIP / JSON</string>
+    <string name="profiles_reset">Reset profiles</string>
+    <string name="profiles_reset_description">Restore defaults or delete all profiles</string>
+    <string name="profiles_count">Profiles in ZIP: %1$d</string>
+    <string name="profiles_add">Add to existing profiles</string>
+    <string name="profiles_replace">Replace existing profiles</string>
+    <string name="profiles_delete">Delete all profiles</string>
+    <string name="profiles_restore_action">Restore</string>
+    <string name="profiles_replace_action">Replace</string>
+    <string name="profiles_restored">Default profiles restored</string>
+    <string name="profiles_deleted">Profiles deleted: %1$d</string>
+    <string name="profiles_confirm">All unpinned profiles will be deleted. Pinned profiles will stay. If you use WebDAV, deletions will sync to other devices. This cannot be undone.</string>
+    <string name="profiles_title">Profiles</string>
+    <string name="profiles_description">Back up your profiles, sync them across devices or restore the default profiles.</string>
+    <string name="profiles_export">Export all profiles</string>
+    <string name="profiles_import">Import profiles</string>
+    <string name="profiles_empty">No profiles to export</string>
+    <string name="profiles_imported">Profiles imported: %1$d</string>
     <string name="dav_title">WebDAV</string>
     <string name="dav_profiles">Profile sync</string>
     <string name="dav_folder">WebDAV folder URL</string>

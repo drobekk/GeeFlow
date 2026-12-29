@@ -1,7 +1,8 @@
 package app.geeflow.data.brew.sync
 
-import app.geeflow.data.brew.transfer.NewerProfileVersionException
 import app.geeflow.data.brew.transfer.ProfileJsonCodec
+import app.geeflow.data.brew.transfer.ProfileLimits
+import app.geeflow.domain.exception.NewerProfileVersionException
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -13,20 +14,20 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 internal object ProfileCollectionCodec {
-    const val MAX_BYTES = 16 * 1024 * 1024
+    const val MAX_BYTES = ProfileLimits.COLLECTION_BYTES
     private const val VERSION = 2
     private const val MAX_RECORDS = 10000
     private const val MAX_ID_LENGTH = 100
 
     fun encode(collection: ProfileCollection): ByteArray {
-        require(collection.entries.size <= MAX_RECORDS)
+        ProfileLimits.check(collection.entries.size <= MAX_RECORDS)
 
         var remaining = MAX_BYTES
         val records = collection.entries.map { entry ->
             val profile = entry.profile?.let {
                 val json = ProfileJsonCodec.encode(it)
                 remaining -= json.encodeToByteArray().size
-                require(remaining >= 0)
+                ProfileLimits.check(remaining >= 0)
 
                 Json.parseToJsonElement(json).jsonObject
             }
@@ -46,20 +47,20 @@ internal object ProfileCollectionCodec {
             order = collection.order,
         )
         val bytes = Json.encodeToString(file).encodeToByteArray()
-        require(bytes.size <= MAX_BYTES)
+        ProfileLimits.check(bytes.size <= MAX_BYTES)
 
         return bytes
     }
 
     fun decode(bytes: ByteArray, userId: Long): ProfileCollection {
-        require(bytes.size <= MAX_BYTES)
+        ProfileLimits.check(bytes.size <= MAX_BYTES)
 
         val json = bytes.decodeToString(throwOnInvalidSequence = true)
         val root = Json.parseToJsonElement(json).jsonObject
         validateVersion(root)
 
         val file = Json.decodeFromJsonElement<CollectionFile>(root)
-        require(file.profiles.size <= MAX_RECORDS)
+        ProfileLimits.check(file.profiles.size <= MAX_RECORDS)
         require(file.profiles.distinctBy { it.id }.size == file.profiles.size)
 
         val entries = file.profiles.map { it.toRevision(userId) }

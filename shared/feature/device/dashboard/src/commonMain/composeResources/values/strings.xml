@@ -42,9 +42,6 @@
     <string name="profile_list_import">Import profile</string>
     <string name="profile_list_import_hint">Can’t find the profile you’re looking for? Tap + to create one or long press + to import from a file.</string>
     <string name="profile_list_imported">Imported profile %1$s</string>
-    <string name="profile_list_invalid_file">Invalid profile file</string>
-    <string name="profile_list_update_required">Update GeeFlow to import this profile</string>
-    <string name="profile_list_file_error">Couldn’t read or save the profile file</string>
     <string name="profile_list_add_profile">Add profile</string>
 
     <!-- Brew History -->

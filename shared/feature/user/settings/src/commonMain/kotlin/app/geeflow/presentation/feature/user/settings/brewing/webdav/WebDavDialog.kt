@@ -37,6 +37,7 @@ import app.geeflow.ui.theme.GeeFlowPreviewWrapper
 import geeflow.shared.core.ui.generated.resources.common_disconnect
 import geeflow.shared.core.ui.generated.resources.common_user_name
 import geeflow.shared.core.ui.generated.resources.dav_error
+import geeflow.shared.core.ui.generated.resources.profile_limit_exceeded
 import geeflow.shared.feature.user.settings.generated.resources.Res
 import geeflow.shared.feature.user.settings.generated.resources.dav_access
 import geeflow.shared.feature.user.settings.generated.resources.dav_auto
@@ -232,6 +233,7 @@ private fun SyncError(state: WebDavViewState) {
     val message = when {
         state.permissionDenied -> Res.string.dav_permission
         state.status == SyncResult.Access -> Res.string.dav_access
+        state.status == SyncResult.TooLarge -> CoreRes.string.profile_limit_exceeded
         state.status == SyncResult.Invalid -> Res.string.dav_invalid
         state.status == SyncResult.Update -> Res.string.dav_update
         state.status == SyncResult.NoETag -> Res.string.dav_etag

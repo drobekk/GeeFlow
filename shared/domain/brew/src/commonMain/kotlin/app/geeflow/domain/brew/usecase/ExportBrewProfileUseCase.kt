@@ -1,12 +1,17 @@
 package app.geeflow.domain.brew.usecase
 
 import app.geeflow.data.brew.BrewProfileRepository
+import app.geeflow.data.brew.transfer.ProfileArchive
 import app.geeflow.data.brew.transfer.ProfileJsonCodec
+import app.geeflow.data.brew.transfer.profileFileName
 import app.geeflow.domain.user.usecase.GetSelectedUserUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.koin.core.annotation.Factory
+import kotlin.time.Clock
 
 @Factory
 class ExportBrewProfileUseCase(
@@ -18,20 +23,21 @@ class ExportBrewProfileUseCase(
         val userId = getSelectedUser().first()?.id ?: error("No user selected")
         val profile = requireNotNull(repository.getBrewProfileById(id))
         require(profile.userId == userId)
-        val json = withContext(Dispatchers.Default) { ProfileJsonCodec.encode(profile) }
+        val data = withContext(Dispatchers.Default) { ProfileJsonCodec.encode(profile).encodeToByteArray() }
         check(getSelectedUser().first()?.id == userId)
-        return ProfileExport(profile.name.fileName(), json)
+        return ProfileExport(profile.name.profileFileName(), data)
     }
 
-    private fun String.fileName(): String {
-        val name = filter { it !in FORBIDDEN_CHARACTERS && !it.isISOControl() }
-            .take(MAX_NAME_LENGTH).trim { it.isWhitespace() || it == '.' }
-            .removeSuffix(".json").ifBlank { "GeeFlow-profile" }
-        return "$name.json"
+    @Suppress("InjectDispatcher")
+    suspend fun exportAll(): ProfileExport? {
+        val userId = getSelectedUser().first()?.id ?: error("No user selected")
+        val archive = withContext(Dispatchers.Default) {
+            repository.getBrewProfilesForUser(userId).takeIf { it.isNotEmpty() }?.let(ProfileArchive::encode)
+        }
+        check(getSelectedUser().first()?.id == userId)
+        val date = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        return archive?.let { ProfileExport("GeeFlow-profiles-$date.zip", it) }
     }
 }
 
-data class ProfileExport(val fileName: String, val json: String)
-
-private const val FORBIDDEN_CHARACTERS = """<>:"/\|?*"""
-private const val MAX_NAME_LENGTH = 60
+class ProfileExport(val fileName: String, val data: ByteArray)

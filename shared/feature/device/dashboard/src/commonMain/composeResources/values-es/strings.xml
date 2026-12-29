@@ -35,9 +35,6 @@
     <string name="profile_list_import">Importar perfil</string>
     <string name="profile_list_import_hint">¿No encuentras el perfil? Pulsa + para crear uno o mantén pulsado + para importarlo desde un archivo.</string>
     <string name="profile_list_imported">Se ha importado el perfil %1$s</string>
-    <string name="profile_list_invalid_file">Archivo de perfil no válido</string>
-    <string name="profile_list_update_required">Actualiza GeeFlow para importar este perfil</string>
-    <string name="profile_list_file_error">No se pudo leer o guardar el archivo de perfil</string>
     <string name="profile_list_add_profile">Añadir perfil</string>
     <string name="brew_history_empty">Sin extracciones registradas</string>
     <string name="brew_history_manual">Extracción manual</string>

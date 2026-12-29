@@ -5,13 +5,13 @@ package app.geeflow.presentation.feature.device.dashboard.profiles
 import app.geeflow.core.presentation.BaseViewModel
 import app.geeflow.core.presentation.launch
 import app.geeflow.core.presentation.launchCatching
+import app.geeflow.core.presentation.profileTransferMessage
 import app.geeflow.core.presentation.toUserMessage
 import app.geeflow.data.brew.model.BrewHistoryEntry
 import app.geeflow.data.brew.model.BrewMetric
 import app.geeflow.data.brew.model.BrewMode
 import app.geeflow.data.brew.model.BrewProfile
 import app.geeflow.data.brew.model.toProgram
-import app.geeflow.data.brew.transfer.NewerProfileVersionException
 import app.geeflow.data.device.model.requiredMetrics
 import app.geeflow.domain.brew.ProfileSyncCoordinator
 import app.geeflow.domain.brew.SyncResult
@@ -53,17 +53,15 @@ import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListVie
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListViewModelEvent.ShowSnackbar
 import co.touchlab.kermit.Logger
 import geeflow.shared.core.ui.generated.resources.dav_error
+import geeflow.shared.core.ui.generated.resources.profile_limit_exceeded
 import geeflow.shared.feature.device.dashboard.generated.resources.Res
 import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_description
 import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_freehand
 import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_manual
 import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_profile
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_duplicate_name
-import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_file_error
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_grinder_settings_sent
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_imported
-import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_invalid_file
-import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_update_required
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -180,14 +178,17 @@ internal class ProfileListViewModel(
             val userId = getSelectedUser().first()?.id ?: return@launchCatching
             val config = sync.account(userId).first() ?: return@launchCatching
 
-            if (sync.sync(userId, config) != SyncResult.Success) {
-                showSyncError()
-            }
+            val result = sync.sync(userId, config)
+            if (result != SyncResult.Success) showSyncError(result)
         }
     }
 
-    private fun showSyncError() = launch {
-        emitEvent(ShowSnackbar(getString(CoreRes.string.dav_error)))
+    private fun showSyncError(result: SyncResult? = null) = launch {
+        val message = when (result) {
+            SyncResult.TooLarge -> CoreRes.string.profile_limit_exceeded
+            else -> CoreRes.string.dav_error
+        }
+        emitEvent(ShowSnackbar(getString(message)))
     }
 
     fun importProfile(pick: suspend () -> String?) = transfer {
@@ -207,12 +208,7 @@ internal class ProfileListViewModel(
     }
 
     private fun onTransferError(error: Throwable) {
-        val message = when (error) {
-            is NewerProfileVersionException -> Res.string.profile_list_update_required
-            is IllegalArgumentException -> Res.string.profile_list_invalid_file
-            else -> Res.string.profile_list_file_error
-        }
-        launch { emitEvent(ShowSnackbar(getString(message))) }
+        launch { emitEvent(ShowSnackbar(error.profileTransferMessage())) }
     }
 
     private fun editProfile(id: String) {

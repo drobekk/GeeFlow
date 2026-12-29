@@ -101,29 +101,6 @@ class ProfileSyncStore(
         if (pinned) queries.setPin(1, userId, syncId)
     }
 
-    fun reset(
-        userId: Long,
-        removed: List<BrewProfile>,
-        seed: () -> Unit,
-    ) = queries.transaction {
-        val byId = snapshot(userId).entries.associateBy { it.profile?.id }
-
-        for (profile in removed) {
-            val previous = byId.getValue(profile.id)
-            dao.deleteBrewProfile(profile.id)
-
-            queries.saveRecord(
-                userId = userId,
-                syncId = previous.syncId,
-                localId = null,
-                modifiedAt = nextTimestamp(previous.modifiedAt),
-                revision = uuid(),
-            )
-        }
-
-        seed()
-    }
-
     fun apply(
         userId: Long,
         before: ProfileSnapshot,
@@ -158,7 +135,7 @@ class ProfileSyncStore(
     }
 
     private fun createRevision(profile: BrewProfile, syncIds: MutableSet<String>): ProfileRevision {
-        val templateId = templateId(profile)
+        val templateId = defaults.templateId(profile)
         val entry = ProfileRevision(
             syncId = templateId?.takeIf { syncIds.add(it) } ?: uuid(),
             modifiedAt = 0,
@@ -168,15 +145,6 @@ class ProfileSyncStore(
 
         save(profile.userId, entry, profile.id)
         return entry
-    }
-
-    // Existing installations may already have the same factory recipes with different local IDs.
-    private fun templateId(profile: BrewProfile): String? {
-        val template = defaults.getDefaultProfiles(profile.userId).find {
-            it.copy(id = profile.id, position = profile.position) == profile
-        }
-
-        return template?.let { "factory-" + it.name }
     }
 
     private fun applyEntry(
@@ -214,6 +182,15 @@ class ProfileSyncStore(
     }
 }
 
-private fun nextTimestamp(previous: Long) = maxOf(Clock.System.now().toEpochMilliseconds(), previous + 1)
+internal fun nextTimestamp(previous: Long) = maxOf(Clock.System.now().toEpochMilliseconds(), previous + 1)
 
-private fun uuid() = Uuid.random().toString()
+internal fun uuid() = Uuid.random().toString()
+
+// Existing installations may already have the same factory recipes with different local IDs.
+private fun DefaultBrewProfileProvider.templateId(profile: BrewProfile): String? {
+    val template = getDefaultProfiles(profile.userId).find {
+        it.copy(id = profile.id, position = profile.position) == profile
+    }
+
+    return template?.let { "factory-" + it.name }
+}

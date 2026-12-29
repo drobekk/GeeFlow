@@ -90,4 +90,8 @@
     <string name="dav_refresh">Osveži zdaj</string>
     <string name="dav_success">Profili sinhronizirani</string>
     <string name="dav_error">Sinhronizacija ni uspela. Preverite strežnik in povezavo.</string>
+    <string name="profile_limit_exceeded">Omejitev je presežena. Največ 4 MiB na profil, 16 MiB na zbirko in 1.000 profilov na datoteko ZIP.</string>
+    <string name="profile_list_invalid_file">Neveljavna datoteka profila</string>
+    <string name="profile_list_update_required">Posodobite GeeFlow za uvoz tega profila</string>
+    <string name="profile_list_file_error">Datoteke profila ni bilo mogoče prebrati ali shraniti</string>
 </resources>

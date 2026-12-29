@@ -1,10 +1,10 @@
 package app.geeflow.data.brew.impl
 
 import app.geeflow.data.brew.BrewProfileRepository
+import app.geeflow.data.brew.ProfileReset
 import app.geeflow.data.brew.ProfileSyncSource
 import app.geeflow.data.brew.model.BrewProfile
 import app.geeflow.data.brew.model.CoffeeMetadata
-import app.geeflow.data.brew.provider.DefaultBrewProfileProvider
 import app.geeflow.data.brew.sync.ProfileCollection
 import app.geeflow.data.brew.sync.ProfileSnapshot
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +19,7 @@ import org.koin.core.annotation.Singleton
 class BrewProfileRepositoryImpl(
     private val sync: ProfileSyncStore,
     private val brewsDao: BrewsDao,
-    private val defaultBrewProfileProvider: DefaultBrewProfileProvider,
+    private val batches: ProfileBatchStore,
 ) : BrewProfileRepository, ProfileSyncSource {
 
     private val localRevisions = MutableStateFlow<Map<Long, Long>>(emptyMap())
@@ -66,6 +66,16 @@ class BrewProfileRepositoryImpl(
         publishChange(brewProfile.userId)
     }
 
+    override fun appendProfiles(
+        userId: Long,
+        profiles: List<BrewProfile>,
+        checkSyncSize: Boolean,
+    ): List<String> {
+        val names = batches.append(userId, profiles, checkSyncSize)
+        publishChange(userId)
+        return names
+    }
+
     override fun updateDetails(
         id: Long,
         userId: Long,
@@ -84,28 +94,11 @@ class BrewProfileRepositoryImpl(
         brewsDao.getBrewProfilesByUserId(userId)
 
     override fun seedDefaultProfilesIfEmpty(userId: Long) {
-        if (sync.snapshot(userId).entries.isEmpty()) {
-            addDefaultProfiles(userId)
-            publishChange(userId)
-        }
+        if (batches.seedIfEmpty(userId)) publishChange(userId)
     }
 
     override fun getBrewProfileById(id: Long): BrewProfile? =
         brewsDao.getBrewProfileById(id)?.copy(pinnedRemotely = id in sync.pinnedIds())
-
-    private fun addDefaultProfiles(userId: Long, retained: List<BrewProfile> = emptyList()) {
-        defaultBrewProfileProvider.getDefaultProfiles(userId).forEach { defaultProfile ->
-            val alreadyRetained = retained.any { profile ->
-                profile.copy(id = 0, position = defaultProfile.position) == defaultProfile
-            }
-
-            if (!alreadyRetained) {
-                brewsDao.insertBrewProfile(defaultProfile)
-            }
-        }
-
-        sync.snapshot(userId)
-    }
 
     override fun removeBrewProfile(id: Long) {
         val profile = brewsDao.getBrewProfileById(id) ?: return
@@ -125,15 +118,10 @@ class BrewProfileRepositoryImpl(
         publishChange(userId)
     }
 
-    override fun resetProfilesForUser(userId: Long, boundIds: Set<Long>) {
-        val pinned = boundIds + sync.pinnedIds()
-        val (retained, removed) = brewsDao.getBrewProfilesByUserId(userId).partition { it.id in pinned }
-
-        sync.reset(userId, removed) {
-            addDefaultProfiles(userId, retained)
-        }
-
+    override fun resetProfilesForUser(userId: Long, boundIds: Set<Long>, action: ProfileReset): Int {
+        val count = batches.reset(userId, boundIds, action)
         publishChange(userId)
+        return count
     }
 
     private fun publishChange(userId: Long) {

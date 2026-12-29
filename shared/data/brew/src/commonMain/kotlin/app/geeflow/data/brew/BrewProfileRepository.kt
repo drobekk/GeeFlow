@@ -9,6 +9,12 @@ interface BrewProfileRepository {
 
     fun addBrewProfile(brewProfile: BrewProfile)
 
+    fun appendProfiles(
+        userId: Long,
+        profiles: List<BrewProfile>,
+        checkSyncSize: Boolean = false,
+    ): List<String>
+
     fun updateDetails(
         id: Long,
         userId: Long,
@@ -25,7 +31,7 @@ interface BrewProfileRepository {
 
     fun updateBrewProfilesPositions(profiles: List<BrewProfile>)
 
-    fun resetProfilesForUser(userId: Long, boundIds: Set<Long>)
+    fun resetProfilesForUser(userId: Long, boundIds: Set<Long>, action: ProfileReset): Int
 
     fun seedDefaultProfilesIfEmpty(userId: Long)
 }

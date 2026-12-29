@@ -90,4 +90,8 @@
     <string name="dav_refresh">Оновити зараз</string>
     <string name="dav_success">Профілі синхронізовано</string>
     <string name="dav_error">Помилка синхронізації. Перевірте сервер і з’єднання.</string>
+    <string name="profile_limit_exceeded">Перевищено ліміт. До 4 МіБ на профіль, 16 МіБ на колекцію та 1000 профілів у ZIP.</string>
+    <string name="profile_list_invalid_file">Некоректний файл профілю</string>
+    <string name="profile_list_update_required">Оновіть GeeFlow для імпорту цього профілю</string>
+    <string name="profile_list_file_error">Не вдалося прочитати або зберегти файл профілю</string>
 </resources>

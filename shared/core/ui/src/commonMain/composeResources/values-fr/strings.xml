@@ -88,4 +88,8 @@
     <string name="dav_refresh">Actualiser</string>
     <string name="dav_success">Profils synchronisés</string>
     <string name="dav_error">Échec de la synchronisation. Vérifiez le serveur et la connexion.</string>
+    <string name="profile_limit_exceeded">Limite dépassée. Maximum de 4 Mio par profil, 16 Mio par collection et 1 000 profils par ZIP.</string>
+    <string name="profile_list_invalid_file">Fichier de profil invalide</string>
+    <string name="profile_list_update_required">Mettez GeeFlow à jour pour importer ce profil</string>
+    <string name="profile_list_file_error">Impossible de lire ou d’enregistrer le fichier du profil</string>
 </resources>

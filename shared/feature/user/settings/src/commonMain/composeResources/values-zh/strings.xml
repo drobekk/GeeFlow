@@ -68,8 +68,6 @@
     <string name="user_settings_brewing_temperature_unit_celsius">摄氏度（°C）</string>
     <string name="user_settings_brewing_temperature_unit_fahrenheit">华氏度（°F）</string>
     <string name="user_settings_brewing_restore_default_profiles">恢复默认萃取方案</string>
-    <string name="user_settings_brewing_restore_default_profiles_description">将萃取方案重置为出厂设置</string>
-    <string name="user_settings_brewing_restore_default_profiles_confirmation">这将把所有萃取方案重置为出厂默认设置。此操作无法撤销。</string>
 
     <!-- About Settings -->
     <string name="user_settings_about_title">关于</string>
@@ -84,6 +82,23 @@
     <string name="user_settings_about_version">版本</string>
     <string name="user_settings_appearance_keep_screen_on_only_while_charging">仅在充电时</string>
     <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">仅在设备连接电源时保持屏幕常亮</string>
+    <string name="profiles_reset">重置配置文件</string>
+    <string name="profiles_reset_description">恢复默认配置文件或删除所有配置文件</string>
+    <string name="profiles_count">ZIP 中的配置文件数：%1$d</string>
+    <string name="profiles_add">添加到现有配置文件</string>
+    <string name="profiles_replace">替换现有配置文件</string>
+    <string name="profiles_delete">删除所有配置文件</string>
+    <string name="profiles_restore_action">恢复</string>
+    <string name="profiles_replace_action">替换</string>
+    <string name="profiles_restored">已恢复默认配置文件</string>
+    <string name="profiles_deleted">已删除的配置文件数：%1$d</string>
+    <string name="profiles_confirm">将删除所有未固定的配置文件，保留已固定的配置文件。如果使用 WebDAV，删除操作也会同步到其他设备。此操作无法撤销。</string>
+    <string name="profiles_title">配置文件</string>
+    <string name="profiles_description">备份配置文件、在设备间同步配置文件或恢复默认配置文件。</string>
+    <string name="profiles_export">导出所有配置文件</string>
+    <string name="profiles_import">导入配置文件</string>
+    <string name="profiles_empty">没有可导出的配置文件</string>
+    <string name="profiles_imported">已导入配置文件数量：%1$d</string>
     <string name="dav_profiles">同步萃取方案</string>
     <string name="dav_folder">WebDAV 文件夹网址</string>
     <string name="dav_password">应用专用密码</string>

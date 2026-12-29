@@ -9,6 +9,7 @@ import app.geeflow.data.user.UserRepository
 import app.geeflow.data.user.UserSettingsRepository
 import app.geeflow.data.user.model.User
 import app.geeflow.data.user.model.WebDavSettings
+import app.geeflow.domain.exception.ProfileLimitExceededException
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -97,6 +98,17 @@ class ProfileSyncCoordinatorTest {
         val result = coordinator.sync(7, account)
 
         assertEquals(SyncResult.Unavailable, result)
+        coVerify(exactly = 0) { settings.recordWebDavSync(7, any()) }
+        verify(exactly = 0) { profiles.applySync(any(), any(), any()) }
+    }
+
+    @Test
+    fun `when the merged collection is too large then sync reports the limit without recording success`() = runTest {
+        coEvery { client.exchange(account, "secret", 7, any()) } throws ProfileLimitExceededException()
+
+        val result = coordinator.sync(7, account)
+
+        assertEquals(SyncResult.TooLarge, result)
         coVerify(exactly = 0) { settings.recordWebDavSync(7, any()) }
         verify(exactly = 0) { profiles.applySync(any(), any(), any()) }
     }

@@ -42,9 +42,6 @@
     <string name="profile_list_import">导入配置文件</string>
     <string name="profile_list_import_hint">找不到想要的配置文件？点按 + 创建，或长按 + 从文件导入。</string>
     <string name="profile_list_imported">已导入配置文件 %1$s</string>
-    <string name="profile_list_invalid_file">配置文件无效</string>
-    <string name="profile_list_update_required">请更新 GeeFlow 以导入此配置文件</string>
-    <string name="profile_list_file_error">无法读取或保存配置文件</string>
     <string name="profile_list_add_profile">添加萃取方案</string>
 
     <!-- Brew History -->

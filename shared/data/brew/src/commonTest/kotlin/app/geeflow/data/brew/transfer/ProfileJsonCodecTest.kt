@@ -14,6 +14,7 @@ import app.geeflow.data.brew.model.RampStyle
 import app.geeflow.data.brew.model.RoastLevel
 import app.geeflow.data.brew.model.SingleDoseSettings
 import app.geeflow.data.brew.model.ThresholdComparison
+import app.geeflow.domain.exception.NewerProfileVersionException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

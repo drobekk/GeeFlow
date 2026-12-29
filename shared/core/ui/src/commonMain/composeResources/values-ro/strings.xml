@@ -89,4 +89,8 @@
     <string name="dav_refresh">Actualizează acum</string>
     <string name="dav_success">Profiluri sincronizate</string>
     <string name="dav_error">Sincronizarea a eșuat. Verifică serverul și conexiunea.</string>
+    <string name="profile_limit_exceeded">Limită depășită. Maximum 4 MiB per profil, 16 MiB per colecție și 1.000 de profiluri per fișier ZIP.</string>
+    <string name="profile_list_invalid_file">Fișier de profil nevalid</string>
+    <string name="profile_list_update_required">Actualizează GeeFlow pentru a importa acest profil</string>
+    <string name="profile_list_file_error">Fișierul de profil nu a putut fi citit sau salvat</string>
 </resources>

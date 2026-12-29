@@ -32,6 +32,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
         }
         commonMain.dependencies {
+            implementation(libs.kmp.zip)
             implementation(libs.ktor.client.core)
             api(projects.shared.core.domain)
             api(projects.shared.data.user)
