@@ -17,8 +17,8 @@
     <string name="user_settings_profile_delete_confirmation">Ali res želite izbrisati ta profil? Tega dejanja ni mogoče razveljaviti.</string>
     <string name="user_settings_profile_rename_title">Spremeni ime</string>
     <string name="user_settings_profile_rename_name_hint">Ime</string>
-    <string name="user_settings_brewing_preferences">Nastavitve priprave</string>
-    <string name="user_settings_brewing_preferences_description">Enote, samodejna povezava in profili</string>
+    <string name="user_settings_brewing_preferences">Priprava</string>
+    <string name="user_settings_brewing_preferences_description">Enote, povezava in profili</string>
     <string name="user_settings_appearance">Videz in zaslon</string>
     <string name="user_settings_appearance_description">Tema, jezik in zaslon</string>
     <string name="user_settings_about">O aplikaciji</string>
@@ -55,7 +55,6 @@
     <string name="user_settings_appearance_palette_style_neutral">Nevtralno</string>
     <string name="user_settings_appearance_palette_style_vibrant">Živahno</string>
     <string name="user_settings_appearance_palette_style_expressive">Izrazito</string>
-    <string name="user_settings_brewing_preferences_title">Nastavitve priprave</string>
     <string name="user_settings_brewing_auto_connect">Samodejna povezava</string>
     <string name="user_settings_brewing_auto_connect_description">Poveži z aparatom ob vrnitvi v aplikacijo</string>
     <string name="user_settings_brewing_temperature_unit">Enota za temperaturo</string>
@@ -74,4 +73,14 @@
     <string name="user_settings_about_licenses">Odprtokodne licence</string>
     <string name="user_settings_about_licenses_description">Informacije o licencah zunanje programske opreme</string>
     <string name="user_settings_about_version">Različica</string>
+    <string name="dav_profiles">Sinhronizacija profilov</string>
+    <string name="dav_folder">URL mape WebDAV</string>
+    <string name="dav_password">Geslo za aplikacijo</string>
+    <string name="dav_auto">Samodejna sinhronizacija</string>
+    <string name="dav_when">Ob zagonu, vrnitvi v aplikacijo in po spremembah</string>
+    <string name="dav_sync">Sinhroniziraj zdaj</string>
+    <string name="dav_access">Preverite prijavo in dovoljenja za pisanje.</string>
+    <string name="dav_invalid">Preverite naslov HTTPS in podatke profilov.</string>
+    <string name="dav_update">Za sinhronizacijo posodobite GeeFlow.</string>
+    <string name="dav_etag">Strežnik mora podpirati močne oznake ETag.</string>
 </resources>

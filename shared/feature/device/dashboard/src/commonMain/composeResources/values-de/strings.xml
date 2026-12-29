@@ -193,4 +193,5 @@
     <string name="profile_editor_grinding_speed">Mahlgeschwindigkeit</string>
     <string name="profile_editor_single_dose_set_grinder">Mühle einstellen</string>
     <string name="profile_list_grinder_settings_sent">Mühleneinstellungen gesendet</string>
+    <string name="profile_remote_pin">Auf einem anderen Gerät angeheftet. Löse dort die Bindung, um das Programm zu ändern.</string>
 </resources>

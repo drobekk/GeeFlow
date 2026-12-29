@@ -104,6 +104,7 @@ import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_share
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_show_history
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_show_profiles
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_remote_pin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -216,53 +217,63 @@ private fun ProfilesColumn(
         },
     )
 
-    LazyColumn(
-        state = lazyListState,
-        modifier = modifier,
-        contentPadding = PaddingValues(top = topContentPadding, bottom = 72.dp),
-    ) {
-        items(filteredProfiles, key = { it.id }) { profile ->
-            ReorderableItem(
-                state = reorderableState,
-                enabled = !profile.bound,
-                key = profile.id,
-            ) { isDragging ->
-                ProfileItem(
-                    profile = profile,
-                    smartScaleConnected = viewState.smartScaleConnected,
-                    singleDoseGrinderConnected = viewState.singleDoseGrinderConnected,
-                    onEvent = onEvent,
-                    isDragging = isDragging,
+    Column(modifier = modifier.padding(top = topContentPadding)) {
+        if (viewState.syncAvailable) {
+            ProfileSyncBar(
+                lastSyncMillis = viewState.lastSyncMillis,
+                status = viewState.syncStatus,
+                onRefresh = { onEvent(ProfileListEvent.Refresh) },
+            )
+        }
+
+        LazyColumn(
+            state = lazyListState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 72.dp),
+        ) {
+            items(filteredProfiles, key = { it.id }) { profile ->
+                ReorderableItem(
+                    state = reorderableState,
+                    enabled = !profile.bound,
+                    key = profile.id,
+                ) { isDragging ->
+                    ProfileItem(
+                        profile = profile,
+                        smartScaleConnected = viewState.smartScaleConnected,
+                        singleDoseGrinderConnected = viewState.singleDoseGrinderConnected,
+                        onEvent = onEvent,
+                        isDragging = isDragging,
+                        modifier = Modifier
+                            .animateItem()
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .longPressDraggableHandle(
+                                enabled = !profile.bound,
+                                onDragStarted = { haptic.performHapticFeedback(LongPress) },
+                            ),
+                    )
+                }
+            }
+            item {
+                val label = stringResource(Res.string.profile_list_import)
+                Text(
+                    text = stringResource(Res.string.profile_list_import_hint),
                     modifier = Modifier
-                        .animateItem()
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .longPressDraggableHandle(
-                            enabled = !profile.bound,
-                            onDragStarted = { haptic.performHapticFeedback(LongPress) },
-                        ),
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button, onClickLabel = label) {
+                            onEvent(ProfileListEvent.ImportProfileClicked)
+                        }
+                        .padding(16.dp),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
-        item(key = "import-profile") {
-            val label = stringResource(Res.string.profile_list_import)
-            Text(
-                text = stringResource(Res.string.profile_list_import_hint),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(role = Role.Button, onClickLabel = label) {
-                        onEvent(ProfileListEvent.ImportProfileClicked)
-                    }
-                    .padding(16.dp),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
 
 /**
- * Brews are fetched a page at a time — reaching [LoadMoreThreshold] items from the end asks the
+ * Brews are fetched a page at a time â€” reaching [LoadMoreThreshold] items from the end asks the
  * view model for the next page, which is a no-op once the whole history has been read.
  */
 @Composable
@@ -585,7 +596,7 @@ private fun ProfileItemRevealContent(
     ) {
         IconButton(
             onClick = { onEvent(ProfileListEvent.RemoveProfileClicked(profile.id)) },
-            enabled = !profile.bound,
+            enabled = !profile.bound && !profile.pinnedRemotely,
             colors = IconButtonDefaults.iconButtonColors(
                 contentColor = MaterialTheme.colorScheme.error,
             ),
@@ -627,7 +638,7 @@ private fun ProfileItemRevealContent(
         }
         IconButton(
             onClick = { onEvent(ProfileListEvent.BindProfileClicked(profile.id)) },
-            enabled = profile.canBind,
+            enabled = profile.canBind && !profile.pinnedRemotely,
             colors = IconButtonDefaults.iconButtonColors(
                 contentColor = MaterialTheme.colorScheme.tertiary,
             ),
@@ -674,6 +685,13 @@ private fun ProfileItemContent(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f, false),
                 )
+                if (profile.pinnedRemotely) {
+                    Icon(
+                        Icons.Filled.Link,
+                        contentDescription = stringResource(Res.string.profile_remote_pin),
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
                 if (profile.experimental) {
                     Icon(
                         GeeFlowIcon.Experiment,

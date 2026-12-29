@@ -2,6 +2,7 @@ package app.geeflow.data.brew.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class BrewProfile(
@@ -15,6 +16,7 @@ data class BrewProfile(
     val program: BrewProgram,
     val position: Int = 0,
     val coffee: CoffeeMetadata = CoffeeMetadata(),
+    @Transient val pinnedRemotely: Boolean = false,
 ) {
     /** Convenience view for simple phase presentation and native adapters. */
     val steps: List<ProfileStep> get() = (program as? BrewProgram.Phases)?.phases.orEmpty().map { phase ->

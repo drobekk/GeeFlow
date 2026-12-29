@@ -7,9 +7,20 @@ import app.geeflow.data.user.model.AppTheme
 import app.geeflow.data.user.model.ChartType
 import app.geeflow.data.user.model.TemperatureUnit
 import app.geeflow.data.user.model.ThemeMode
+import app.geeflow.data.user.model.WebDavSettings
 import kotlinx.coroutines.flow.Flow
 
 interface UserSettingsRepository {
+    fun lastWebDavSync(userId: Long): Flow<Long?>
+    suspend fun recordWebDavSync(userId: Long, timestampMillis: Long)
+    fun webDavSettings(userId: Long): Flow<WebDavSettings?>
+    suspend fun webDavPassword(userId: Long, settings: WebDavSettings): String
+    suspend fun setWebDavSettings(
+        userId: Long,
+        settings: WebDavSettings?,
+        password: String? = null,
+    )
+
     fun visibleCharts(userId: Long): Flow<Set<ChartType>>
     fun darkMode(userId: Long): Flow<ThemeMode>
     fun appTheme(userId: Long): Flow<AppTheme>

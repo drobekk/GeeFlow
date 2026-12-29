@@ -84,4 +84,8 @@
     <string name="device_model_title">Modelo de cafetera</string>
     <string name="device_model_select">Selecciona el modelo de tu cafetera. Determina cómo GeeFlow se comunica con ella. Una selección incorrecta puede causar errores de comunicación.</string>
     <string name="common_hot_water">Agua caliente</string>
+    <string name="dav_last_sync">Última sincronización %1$s</string>
+    <string name="dav_refresh">Actualizar ahora</string>
+    <string name="dav_success">Perfiles sincronizados</string>
+    <string name="dav_error">Error de sincronización. Comprueba el servidor y la conexión.</string>
 </resources>

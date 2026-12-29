@@ -94,4 +94,8 @@
     <string name="device_model_title">Device model</string>
     <string name="device_model_select">Choose your machine model. This determines how GeeFlow communicates with it. Selecting the wrong model may cause communication errors.</string>
     <string name="common_hot_water">Hot water</string>
+    <string name="dav_last_sync">Last sync %1$s</string>
+    <string name="dav_refresh">Refresh now</string>
+    <string name="dav_success">Profiles synced</string>
+    <string name="dav_error">Sync failed. Check the server and connection.</string>
 </resources>

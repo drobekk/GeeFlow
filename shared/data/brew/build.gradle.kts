@@ -21,7 +21,15 @@ sqldelight {
 
 kotlin {
     sourceSets {
+        androidMain.dependencies { implementation(libs.ktor.client.okhttp) }
+        jvmMain.dependencies { implementation(libs.ktor.client.okhttp) }
+        iosMain.dependencies { implementation(libs.ktor.client.darwin) }
+        jvmTest.dependencies {
+            implementation(libs.ktor.client.mock)
+            implementation(libs.kotlinx.coroutines.test)
+        }
         commonMain.dependencies {
+            implementation(libs.ktor.client.core)
             api(projects.shared.core.domain)
             api(projects.shared.data.user)
             implementation(libs.kotlinx.coroutines.core)

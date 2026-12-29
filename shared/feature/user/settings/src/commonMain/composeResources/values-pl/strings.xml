@@ -17,8 +17,8 @@
     <string name="user_settings_profile_delete_confirmation">Czy na pewno chcesz usunąć ten profil? Tej operacji nie można cofnąć.</string>
     <string name="user_settings_profile_rename_title">Zmień nazwę</string>
     <string name="user_settings_profile_rename_name_hint">Nazwa</string>
-    <string name="user_settings_brewing_preferences">Preferencje parzenia</string>
-    <string name="user_settings_brewing_preferences_description">Jednostki, autopołączenie i profile</string>
+    <string name="user_settings_brewing_preferences">Parzenie</string>
+    <string name="user_settings_brewing_preferences_description">Jednostki, autołączenie i profile</string>
     <string name="user_settings_appearance">Wygląd i ekran</string>
     <string name="user_settings_appearance_description">Motyw, język i ekran</string>
     <string name="user_settings_about">O aplikacji</string>
@@ -53,7 +53,6 @@
     <string name="user_settings_appearance_palette_style_neutral">Neutralny</string>
     <string name="user_settings_appearance_palette_style_vibrant">Żywy</string>
     <string name="user_settings_appearance_palette_style_expressive">Ekspresyjny</string>
-    <string name="user_settings_brewing_preferences_title">Preferencje parzenia</string>
     <string name="user_settings_brewing_auto_connect">Autopołączenie</string>
     <string name="user_settings_brewing_auto_connect_description">Połącz z ekspresem po powrocie do aplikacji</string>
     <string name="user_settings_brewing_temperature_unit">Jednostka temperatury</string>
@@ -74,4 +73,14 @@
     <string name="user_settings_about_version">Wersja</string>
     <string name="user_settings_appearance_keep_screen_on_only_while_charging">Tylko podczas ładowania</string>
     <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Nie wygaszaj ekranu tylko wtedy, gdy urządzenie jest podłączone do zasilania</string>
+    <string name="dav_profiles">Synchronizacja profili</string>
+    <string name="dav_folder">Adres URL folderu WebDAV</string>
+    <string name="dav_password">Hasło aplikacji</string>
+    <string name="dav_auto">Synchronizacja automatyczna</string>
+    <string name="dav_when">Przy uruchomieniu, powrocie do aplikacji i po zmianach</string>
+    <string name="dav_sync">Synchronizuj teraz</string>
+    <string name="dav_access">Sprawdź dane logowania i uprawnienia do zapisu.</string>
+    <string name="dav_invalid">Sprawdź adres HTTPS i dane profili.</string>
+    <string name="dav_update">Zaktualizuj GeeFlow, aby synchronizować profile.</string>
+    <string name="dav_etag">Serwer musi obsługiwać silne znaczniki ETag.</string>
 </resources>

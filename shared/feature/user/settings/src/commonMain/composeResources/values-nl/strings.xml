@@ -17,8 +17,8 @@
     <string name="user_settings_profile_delete_confirmation">Profiel verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
     <string name="user_settings_profile_rename_title">Naam wijzigen</string>
     <string name="user_settings_profile_rename_name_hint">Naam</string>
-    <string name="user_settings_brewing_preferences">Zetvoorkeuren</string>
-    <string name="user_settings_brewing_preferences_description">Eenheden, automatisch verbinden en profielen</string>
+    <string name="user_settings_brewing_preferences">Koffiezetten</string>
+    <string name="user_settings_brewing_preferences_description">Eenheden, verbinding en profielen</string>
     <string name="user_settings_appearance">Uiterlijk &amp; weergave</string>
     <string name="user_settings_appearance_description">Thema, taal en scherm</string>
     <string name="user_settings_about">Over</string>
@@ -55,7 +55,6 @@
     <string name="user_settings_appearance_palette_style_neutral">Neutraal</string>
     <string name="user_settings_appearance_palette_style_vibrant">Levendig</string>
     <string name="user_settings_appearance_palette_style_expressive">Expressief</string>
-    <string name="user_settings_brewing_preferences_title">Zetvoorkeuren</string>
     <string name="user_settings_brewing_auto_connect">Automatisch verbinden</string>
     <string name="user_settings_brewing_auto_connect_description">Verbind met machine bij terugkeer naar app</string>
     <string name="user_settings_brewing_temperature_unit">Temperatuureenheid</string>
@@ -74,4 +73,14 @@
     <string name="user_settings_about_licenses">Open source-licenties</string>
     <string name="user_settings_about_licenses_description">Licenties van externe software</string>
     <string name="user_settings_about_version">Versie</string>
+    <string name="dav_profiles">Profielen synchroniseren</string>
+    <string name="dav_folder">URL van WebDAV-map</string>
+    <string name="dav_password">App-wachtwoord</string>
+    <string name="dav_auto">Automatisch synchroniseren</string>
+    <string name="dav_when">Bij het openen, bij terugkeer naar de app en na wijzigingen</string>
+    <string name="dav_sync">Nu synchroniseren</string>
+    <string name="dav_access">Controleer de inloggegevens en schrijfrechten.</string>
+    <string name="dav_invalid">Controleer het HTTPS-adres en de profielgegevens.</string>
+    <string name="dav_update">Werk GeeFlow bij om te synchroniseren.</string>
+    <string name="dav_etag">De server moet sterke ETags ondersteunen.</string>
 </resources>

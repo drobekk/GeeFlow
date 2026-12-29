@@ -17,8 +17,8 @@
     <string name="user_settings_profile_delete_confirmation">Profil wirklich löschen? Kann nicht rückgängig gemacht werden.</string>
     <string name="user_settings_profile_rename_title">Name ändern</string>
     <string name="user_settings_profile_rename_name_hint">Name</string>
-    <string name="user_settings_brewing_preferences">Brüheinstellungen</string>
-    <string name="user_settings_brewing_preferences_description">Einheiten, Auto-Verbindung und Profile</string>
+    <string name="user_settings_brewing_preferences">Brühen</string>
+    <string name="user_settings_brewing_preferences_description">Einheiten, Verbindung und Profile</string>
     <string name="user_settings_appearance">Darstellung &amp; Anzeige</string>
     <string name="user_settings_appearance_description">Design, Sprache und Bildschirm</string>
     <string name="user_settings_about">Über</string>
@@ -55,7 +55,6 @@
     <string name="user_settings_appearance_palette_style_neutral">Neutral</string>
     <string name="user_settings_appearance_palette_style_vibrant">Lebendig</string>
     <string name="user_settings_appearance_palette_style_expressive">Ausdrucksstark</string>
-    <string name="user_settings_brewing_preferences_title">Brüheinstellungen</string>
     <string name="user_settings_brewing_auto_connect">Auto-Verbindung</string>
     <string name="user_settings_brewing_auto_connect_description">Bei Rückkehr zur App mit Maschine verbinden</string>
     <string name="user_settings_brewing_temperature_unit">Temperatureinheit</string>
@@ -74,4 +73,14 @@
     <string name="user_settings_about_licenses">Open-Source-Lizenzen</string>
     <string name="user_settings_about_licenses_description">Lizenzinformationen zu Drittsoftware</string>
     <string name="user_settings_about_version">Version</string>
+    <string name="dav_profiles">Profilsynchronisierung</string>
+    <string name="dav_folder">URL des WebDAV-Ordners</string>
+    <string name="dav_password">App-Passwort</string>
+    <string name="dav_auto">Automatisch synchronisieren</string>
+    <string name="dav_when">Beim Start, bei der Rückkehr zur App und nach Änderungen</string>
+    <string name="dav_sync">Jetzt synchronisieren</string>
+    <string name="dav_access">Prüfe Zugangsdaten und Schreibrechte.</string>
+    <string name="dav_invalid">Prüfe HTTPS-Adresse und Profildaten.</string>
+    <string name="dav_update">Aktualisiere GeeFlow zur Synchronisierung.</string>
+    <string name="dav_etag">Der Server muss starke ETags unterstützen.</string>
 </resources>

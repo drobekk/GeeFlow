@@ -86,4 +86,8 @@
     <string name="device_model_title">Model kávovaru</string>
     <string name="device_model_select">Vyberte model svojho kávovaru. Určuje spôsob komunikácie GeeFlow so zariadením. Nesprávny výber môže spôsobiť chyby komunikácie.</string>
     <string name="common_hot_water">Horúca voda</string>
+    <string name="dav_last_sync">Posledná synchronizácia %1$s</string>
+    <string name="dav_refresh">Obnoviť teraz</string>
+    <string name="dav_success">Profily synchronizované</string>
+    <string name="dav_error">Synchronizácia zlyhala. Skontrolujte server a pripojenie.</string>
 </resources>

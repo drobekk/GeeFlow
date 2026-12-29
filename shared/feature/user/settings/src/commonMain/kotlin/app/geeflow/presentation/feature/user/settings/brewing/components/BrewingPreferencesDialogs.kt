@@ -1,6 +1,5 @@
 package app.geeflow.presentation.feature.user.settings.brewing.components
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,7 +22,7 @@ import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferences
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesViewState.Dialog
 import app.geeflow.presentation.feature.user.settings.brewing.titleRes
 import app.geeflow.ui.components.GeeFlowDialog
-import app.geeflow.ui.components.GeeFlowDialogTopBar
+import app.geeflow.ui.components.GeeFlowDialogContent
 import app.geeflow.ui.components.VerticalSpacer
 import geeflow.shared.core.ui.generated.resources.common_confirm
 import geeflow.shared.feature.user.settings.generated.resources.Res
@@ -62,17 +61,12 @@ private fun TemperatureUnitDialog(
     onDismiss: () -> Unit,
 ) {
     GeeFlowDialog(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 24.dp, vertical = 16.dp)
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        GeeFlowDialogContent(
+            title = stringResource(Res.string.user_settings_brewing_temperature_unit),
+            onCloseClick = onDismiss,
         ) {
-            GeeFlowDialogTopBar(
-                title = stringResource(resource = Res.string.user_settings_brewing_temperature_unit),
-                onCloseClick = onDismiss,
-            )
             VerticalSpacer(16.dp)
+
             TemperatureUnit.entries.forEach { unit ->
                 Row(
                     modifier = Modifier
@@ -105,20 +99,20 @@ private fun RestoreDefaultProfilesDialog(
     onDismiss: () -> Unit,
 ) {
     GeeFlowDialog(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 24.dp, vertical = 16.dp)
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        GeeFlowDialogContent(
+            title = stringResource(Res.string.user_settings_brewing_restore_default_profiles),
+            onCloseClick = onDismiss,
         ) {
-            GeeFlowDialogTopBar(
-                title = stringResource(resource = Res.string.user_settings_brewing_restore_default_profiles),
-                onCloseClick = onDismiss,
-            )
             VerticalSpacer(24.dp)
+
             Text(stringResource(Res.string.user_settings_brewing_restore_default_profiles_confirmation))
+
             VerticalSpacer(24.dp)
-            Button(onClick = onConfirm, modifier = Modifier.align(Alignment.End)) {
+
+            Button(
+                onClick = onConfirm,
+                modifier = Modifier.align(Alignment.End),
+            ) {
                 Text(stringResource(CoreRes.string.common_confirm))
             }
         }

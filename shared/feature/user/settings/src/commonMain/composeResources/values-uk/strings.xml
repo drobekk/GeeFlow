@@ -17,8 +17,8 @@
     <string name="user_settings_profile_delete_confirmation">Видалити цей профіль? Цю дію не можна скасувати.</string>
     <string name="user_settings_profile_rename_title">Змінити ім\'я</string>
     <string name="user_settings_profile_rename_name_hint">Ім\'я</string>
-    <string name="user_settings_brewing_preferences">Параметри заварювання</string>
-    <string name="user_settings_brewing_preferences_description">Одиниці, автопід\'єднання та профілі</string>
+    <string name="user_settings_brewing_preferences">Заварювання</string>
+    <string name="user_settings_brewing_preferences_description">Одиниці, підключення та профілі</string>
     <string name="user_settings_appearance">Зовнішній вигляд та екран</string>
     <string name="user_settings_appearance_description">Тема, мова та екран</string>
     <string name="user_settings_about">Про застосунок</string>
@@ -55,7 +55,6 @@
     <string name="user_settings_appearance_palette_style_neutral">Нейтральний</string>
     <string name="user_settings_appearance_palette_style_vibrant">Яскравий</string>
     <string name="user_settings_appearance_palette_style_expressive">Виразний</string>
-    <string name="user_settings_brewing_preferences_title">Параметри заварювання</string>
     <string name="user_settings_brewing_auto_connect">Автопід\'єднання</string>
     <string name="user_settings_brewing_auto_connect_description">Під\'єднуватися до машини при поверненні в застосунок</string>
     <string name="user_settings_brewing_temperature_unit">Одиниця температури</string>
@@ -74,4 +73,14 @@
     <string name="user_settings_about_licenses">Ліцензії Open Source</string>
     <string name="user_settings_about_licenses_description">Ліцензії стороннього програмного забезпечення</string>
     <string name="user_settings_about_version">Версія</string>
+    <string name="dav_profiles">Синхронізація профілів</string>
+    <string name="dav_folder">URL папки WebDAV</string>
+    <string name="dav_password">Пароль застосунку</string>
+    <string name="dav_auto">Автоматична синхронізація</string>
+    <string name="dav_when">Під час запуску, повернення в застосунок і після змін</string>
+    <string name="dav_sync">Синхронізувати</string>
+    <string name="dav_access">Перевірте дані для входу й дозволи на запис.</string>
+    <string name="dav_invalid">Перевірте адресу HTTPS і дані профілів.</string>
+    <string name="dav_update">Оновіть GeeFlow для синхронізації.</string>
+    <string name="dav_etag">Сервер має підтримувати сильні ETag.</string>
 </resources>

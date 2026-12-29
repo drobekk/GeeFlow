@@ -17,8 +17,8 @@
     <string name="user_settings_profile_delete_confirmation">Excluir este perfil? Esta ação não pode ser desfeita.</string>
     <string name="user_settings_profile_rename_title">Alterar nome</string>
     <string name="user_settings_profile_rename_name_hint">Nome</string>
-    <string name="user_settings_brewing_preferences">Preferências de extração</string>
-    <string name="user_settings_brewing_preferences_description">Unidades, conexão automática e perfis</string>
+    <string name="user_settings_brewing_preferences">Extração</string>
+    <string name="user_settings_brewing_preferences_description">Unidades, conexão e perfis</string>
     <string name="user_settings_appearance">Aparência e exibição</string>
     <string name="user_settings_appearance_description">Tema, idioma e tela</string>
     <string name="user_settings_about">Sobre</string>
@@ -55,7 +55,6 @@
     <string name="user_settings_appearance_palette_style_neutral">Neutro</string>
     <string name="user_settings_appearance_palette_style_vibrant">Vibrante</string>
     <string name="user_settings_appearance_palette_style_expressive">Expressivo</string>
-    <string name="user_settings_brewing_preferences_title">Preferências de extração</string>
     <string name="user_settings_brewing_auto_connect">Conexão automática</string>
     <string name="user_settings_brewing_auto_connect_description">Conectar à máquina ao reabrir o app</string>
     <string name="user_settings_brewing_temperature_unit">Unidade de temperatura</string>
@@ -74,4 +73,14 @@
     <string name="user_settings_about_licenses">Licenças de código aberto</string>
     <string name="user_settings_about_licenses_description">Licenças de softwares de terceiros</string>
     <string name="user_settings_about_version">Versão</string>
+    <string name="dav_profiles">Sincronização de perfis</string>
+    <string name="dav_folder">URL da pasta WebDAV</string>
+    <string name="dav_password">Senha do aplicativo</string>
+    <string name="dav_auto">Sincronização automática</string>
+    <string name="dav_when">Ao abrir, voltar ao aplicativo e após alterações</string>
+    <string name="dav_sync">Sincronizar agora</string>
+    <string name="dav_access">Confira as credenciais e permissões de gravação.</string>
+    <string name="dav_invalid">Confira o endereço HTTPS e os dados dos perfis.</string>
+    <string name="dav_update">Atualize o GeeFlow para sincronizar.</string>
+    <string name="dav_etag">O servidor precisa oferecer suporte a ETags fortes.</string>
 </resources>

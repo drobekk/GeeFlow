@@ -193,4 +193,5 @@
     <string name="profile_editor_grinding_speed">Velocidade de moagem</string>
     <string name="profile_editor_single_dose_set_grinder">Ajustar moedor</string>
     <string name="profile_list_grinder_settings_sent">Configurações do moedor enviadas</string>
+    <string name="profile_remote_pin">Fixado em outro dispositivo. Desvincule lá para alterar o programa.</string>
 </resources>

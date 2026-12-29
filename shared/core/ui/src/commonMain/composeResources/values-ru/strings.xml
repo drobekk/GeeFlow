@@ -86,4 +86,8 @@
     <string name="device_model_title">Модель кофемашины</string>
     <string name="device_model_select">Выберите модель своей кофемашины. Она определяет способ связи GeeFlow с устройством. Неправильный выбор может привести к ошибкам связи.</string>
     <string name="common_hot_water">Горячая вода</string>
+    <string name="dav_last_sync">Последняя синхронизация %1$s</string>
+    <string name="dav_refresh">Обновить сейчас</string>
+    <string name="dav_success">Профили синхронизированы</string>
+    <string name="dav_error">Сбой синхронизации. Проверьте сервер и соединение.</string>
 </resources>

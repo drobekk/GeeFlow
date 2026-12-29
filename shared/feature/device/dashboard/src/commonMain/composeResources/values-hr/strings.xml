@@ -193,4 +193,5 @@
     <string name="profile_editor_grinding_speed">Brzina mljevenja</string>
     <string name="profile_editor_single_dose_set_grinder">Postavi mlinac</string>
     <string name="profile_list_grinder_settings_sent">Postavke mlinca poslane</string>
+    <string name="profile_remote_pin">Prikvačeno na drugom uređaju. Tamo otkvačite profil za izmjenu programa.</string>
 </resources>

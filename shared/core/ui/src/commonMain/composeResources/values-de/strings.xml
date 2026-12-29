@@ -84,4 +84,8 @@
     <string name="device_model_title">Maschinenmodell</string>
     <string name="device_model_select">Wähle das Modell deiner Maschine. Es bestimmt, wie GeeFlow mit dem Gerät kommuniziert. Eine falsche Auswahl kann Kommunikationsfehler verursachen.</string>
     <string name="common_hot_water">Heißwasser</string>
+    <string name="dav_last_sync">Letzte Synchronisierung %1$s</string>
+    <string name="dav_refresh">Jetzt aktualisieren</string>
+    <string name="dav_success">Profile synchronisiert</string>
+    <string name="dav_error">Synchronisierung fehlgeschlagen. Prüfe Server und Verbindung.</string>
 </resources>

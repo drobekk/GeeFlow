@@ -1,6 +1,7 @@
 package app.geeflow.presentation.feature.device.dashboard.profiles
 
 sealed interface ProfileListEvent {
+    data object Refresh : ProfileListEvent
     data object ImportProfileClicked : ProfileListEvent
     data class ShareProfileClicked(val id: String) : ProfileListEvent
     data class ProfileSelected(val id: String) : ProfileListEvent

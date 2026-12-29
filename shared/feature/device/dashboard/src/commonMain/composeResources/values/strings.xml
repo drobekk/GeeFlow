@@ -210,4 +210,5 @@
     <string name="profile_details_roast_medium_dark">Medium-dark</string>
     <string name="profile_details_roast_dark">Dark</string>
     <string name="profile_details_rating_description">How did this coffee taste?</string>
+    <string name="profile_remote_pin">Pinned on another device. Unpin there to change the program.</string>
 </resources>

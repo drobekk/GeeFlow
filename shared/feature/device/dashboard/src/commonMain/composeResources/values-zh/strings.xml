@@ -210,4 +210,5 @@
     <string name="profile_editor_grinding_speed">研磨转速</string>
     <string name="profile_editor_single_dose_set_grinder">设置磨豆机</string>
     <string name="profile_list_grinder_settings_sent">磨豆机设置已发送</string>
+    <string name="profile_remote_pin">已在另一台设备上固定。请先在该设备上取消固定再修改程序。</string>
 </resources>

@@ -22,8 +22,8 @@
     <string name="user_settings_profile_delete_confirmation">确定要删除此用户资料吗？此操作无法撤销。</string>
     <string name="user_settings_profile_rename_title">更改名称</string>
     <string name="user_settings_profile_rename_name_hint">名称</string>
-    <string name="user_settings_brewing_preferences">萃取偏好</string>
-    <string name="user_settings_brewing_preferences_description">单位、自动连接和萃取方案</string>
+    <string name="user_settings_brewing_preferences">萃取</string>
+    <string name="user_settings_brewing_preferences_description">单位、连接和萃取方案</string>
     <string name="user_settings_appearance">外观与显示</string>
     <string name="user_settings_appearance_description">主题、语言和屏幕</string>
     <string name="user_settings_about">关于</string>
@@ -62,7 +62,6 @@
     <string name="user_settings_appearance_palette_style_expressive">富有表现力</string>
 
     <!-- Brewing Preferences Settings -->
-    <string name="user_settings_brewing_preferences_title">萃取偏好</string>
     <string name="user_settings_brewing_auto_connect">自动连接</string>
     <string name="user_settings_brewing_auto_connect_description">返回应用时连接咖啡机</string>
     <string name="user_settings_brewing_temperature_unit">温度单位</string>
@@ -85,4 +84,14 @@
     <string name="user_settings_about_version">版本</string>
     <string name="user_settings_appearance_keep_screen_on_only_while_charging">仅在充电时</string>
     <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">仅在设备连接电源时保持屏幕常亮</string>
+    <string name="dav_profiles">同步萃取方案</string>
+    <string name="dav_folder">WebDAV 文件夹网址</string>
+    <string name="dav_password">应用专用密码</string>
+    <string name="dav_auto">自动同步</string>
+    <string name="dav_when">启动、返回应用及修改后同步</string>
+    <string name="dav_sync">立即同步</string>
+    <string name="dav_access">请检查登录信息和写入权限。</string>
+    <string name="dav_invalid">请检查 HTTPS 地址和配置文件数据。</string>
+    <string name="dav_update">请更新 GeeFlow 以同步。</string>
+    <string name="dav_etag">服务器必须支持强 ETag。</string>
 </resources>

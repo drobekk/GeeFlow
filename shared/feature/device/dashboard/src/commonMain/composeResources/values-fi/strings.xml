@@ -193,4 +193,5 @@
     <string name="profile_editor_grinding_speed">Jauhatusnopeus</string>
     <string name="profile_editor_single_dose_set_grinder">Säädä mylly</string>
     <string name="profile_list_grinder_settings_sent">Myllyn asetukset lähetetty</string>
+    <string name="profile_remote_pin">Kiinnitetty toisella laitteella. Irrota profiili siellä muuttaaksesi ohjelmaa.</string>
 </resources>

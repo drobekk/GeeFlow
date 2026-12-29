@@ -193,4 +193,5 @@
     <string name="profile_editor_grinding_speed">Maalsnelheid</string>
     <string name="profile_editor_single_dose_set_grinder">Molen instellen</string>
     <string name="profile_list_grinder_settings_sent">Moleninstellingen verzonden</string>
+    <string name="profile_remote_pin">Vastgezet op een ander apparaat. Maak het profiel daar los om het programma te wijzigen.</string>
 </resources>

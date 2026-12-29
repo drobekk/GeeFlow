@@ -22,6 +22,8 @@
 	<true/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>$(PRODUCT_NAME) uses your local network to sync brew profiles with the WebDAV server you configure.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>$(PRODUCT_NAME) uses the camera to scan QR codes for pairing espresso machines and importing profiles.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

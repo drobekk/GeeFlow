@@ -1,0 +1,48 @@
+CREATE TABLE profile_sync (
+  userId INTEGER NOT NULL,
+  syncId TEXT NOT NULL,
+  localId INTEGER UNIQUE,
+  modifiedAt INTEGER NOT NULL,
+  revision TEXT NOT NULL,
+  remotePin INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (userId, syncId),
+  FOREIGN KEY(userId) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE profile_sync_clients (
+  userId INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  clientId TEXT NOT NULL,
+  orderTime INTEGER NOT NULL DEFAULT 0,
+  orderRevision TEXT NOT NULL DEFAULT ''
+);
+
+client:
+SELECT clientId FROM profile_sync_clients WHERE userId = ?;
+
+setClient:
+INSERT OR IGNORE INTO profile_sync_clients(userId, clientId) VALUES (?, ?);
+
+orderStamp:
+SELECT orderTime, orderRevision FROM profile_sync_clients WHERE userId = ?;
+
+setOrderStamp:
+UPDATE profile_sync_clients SET orderTime = ?, orderRevision = ? WHERE userId = ?;
+
+setPosition:
+UPDATE brew_profiles SET position = ? WHERE id = ? AND userId = ?;
+
+setPin:
+UPDATE profile_sync SET remotePin = ? WHERE userId = ? AND syncId = ?;
+
+pinned:
+SELECT localId FROM profile_sync WHERE remotePin = 1 AND localId IS NOT NULL;
+
+records:
+SELECT syncId, localId, modifiedAt, revision FROM profile_sync WHERE userId = ?;
+
+saveRecord:
+INSERT OR REPLACE INTO profile_sync(userId, syncId, localId, modifiedAt, revision)
+VALUES (?, ?, ?, ?, ?);
+
+lastId:
+SELECT last_insert_rowid();

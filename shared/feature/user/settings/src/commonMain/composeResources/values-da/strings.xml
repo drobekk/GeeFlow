@@ -17,8 +17,8 @@
     <string name="user_settings_profile_delete_confirmation">Vil du slette profilen? Kan ikke fortrydes.</string>
     <string name="user_settings_profile_rename_title">Skift navn</string>
     <string name="user_settings_profile_rename_name_hint">Navn</string>
-    <string name="user_settings_brewing_preferences">Bryggepræferencer</string>
-    <string name="user_settings_brewing_preferences_description">Enheder, auto-forbind og profiler</string>
+    <string name="user_settings_brewing_preferences">Brygning</string>
+    <string name="user_settings_brewing_preferences_description">Enheder, forbindelse og profiler</string>
     <string name="user_settings_appearance">Udseende og skærm</string>
     <string name="user_settings_appearance_description">Tema, sprog og skærm</string>
     <string name="user_settings_about">Om</string>
@@ -55,7 +55,6 @@
     <string name="user_settings_appearance_palette_style_neutral">Neutral</string>
     <string name="user_settings_appearance_palette_style_vibrant">Levende</string>
     <string name="user_settings_appearance_palette_style_expressive">Ekspressiv</string>
-    <string name="user_settings_brewing_preferences_title">Bryggepræferencer</string>
     <string name="user_settings_brewing_auto_connect">Auto-forbind</string>
     <string name="user_settings_brewing_auto_connect_description">Forbind til maskinen ved åbning af appen</string>
     <string name="user_settings_brewing_temperature_unit">Temperaturnhed</string>
@@ -74,4 +73,14 @@
     <string name="user_settings_about_licenses">Open source-licenser</string>
     <string name="user_settings_about_licenses_description">Licensoplysninger for tredjepartssoftware</string>
     <string name="user_settings_about_version">Version</string>
+    <string name="dav_profiles">Profilsynkronisering</string>
+    <string name="dav_folder">URL til WebDAV-mappe</string>
+    <string name="dav_password">Appadgangskode</string>
+    <string name="dav_auto">Automatisk synkronisering</string>
+    <string name="dav_when">Ved start, når du vender tilbage til appen og efter ændringer</string>
+    <string name="dav_sync">Synkroniser nu</string>
+    <string name="dav_access">Kontrollér login og skriverettigheder.</string>
+    <string name="dav_invalid">Kontrollér HTTPS-adresse og profildata.</string>
+    <string name="dav_update">Opdater GeeFlow for at synkronisere.</string>
+    <string name="dav_etag">Serveren skal understøtte stærke ETags.</string>
 </resources>

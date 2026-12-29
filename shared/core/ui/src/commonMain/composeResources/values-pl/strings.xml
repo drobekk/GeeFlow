@@ -86,4 +86,8 @@
     <string name="device_model_title">Model ekspresu</string>
     <string name="device_model_select">Wybierz model swojego ekspresu. Określa on sposób komunikacji GeeFlow z urządzeniem. Nieprawidłowy wybór może powodować błędy komunikacji.</string>
     <string name="common_hot_water">Gorąca woda</string>
+    <string name="dav_last_sync">Ostatnia synchronizacja %1$s</string>
+    <string name="dav_refresh">Odśwież teraz</string>
+    <string name="dav_success">Zsynchronizowano profile</string>
+    <string name="dav_error">Synchronizacja nie powiodła się. Sprawdź serwer i połączenie.</string>
 </resources>

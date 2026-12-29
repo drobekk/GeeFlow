@@ -85,4 +85,8 @@
     <string name="device_model_title">Modelul aparatului</string>
     <string name="device_model_select">Selectează modelul aparatului tău. Acesta determină modul în care GeeFlow comunică cu dispozitivul. O alegere incorectă poate provoca erori de comunicare.</string>
     <string name="common_hot_water">Apă fierbinte</string>
+    <string name="dav_last_sync">Ultima sincronizare %1$s</string>
+    <string name="dav_refresh">Actualizează acum</string>
+    <string name="dav_success">Profiluri sincronizate</string>
+    <string name="dav_error">Sincronizarea a eșuat. Verifică serverul și conexiunea.</string>
 </resources>

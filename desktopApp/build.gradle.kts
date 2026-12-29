@@ -54,7 +54,7 @@ compose.desktop {
             packageName = "GeeFlow"
             packageVersion = (project.findProperty("appVersionName") as? String) ?: libs.versions.appVersion.get()
             
-            modules("java.sql", "jdk.unsupported")
+            modules("java.sql", "jdk.unsupported", "jdk.crypto.ec")
             
             windows {
                 iconFile.set(project.file("icon.ico"))

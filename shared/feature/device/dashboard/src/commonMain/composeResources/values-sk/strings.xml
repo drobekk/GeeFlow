@@ -193,4 +193,5 @@
     <string name="profile_editor_grinding_speed">Rýchlosť mletia</string>
     <string name="profile_editor_single_dose_set_grinder">Nastaviť mlynček</string>
     <string name="profile_list_grinder_settings_sent">Nastavenia mlynčeka odoslané</string>
+    <string name="profile_remote_pin">Pripnuté na inom zariadení. Na zmenu programu tam profil odopnite.</string>
 </resources>

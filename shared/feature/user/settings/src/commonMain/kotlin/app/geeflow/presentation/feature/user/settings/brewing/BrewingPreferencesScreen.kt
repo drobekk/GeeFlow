@@ -21,6 +21,7 @@ import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferences
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.BackClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.RestoreDefaultProfilesClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.TemperatureUnitClicked
+import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.WebDavClicked
 import app.geeflow.presentation.feature.user.settings.brewing.components.BrewingPreferencesDialogs
 import app.geeflow.ui.components.GeeFlowDetailScaffold
 import app.geeflow.ui.components.GeeFlowNavigationListItem
@@ -29,10 +30,12 @@ import app.geeflow.ui.theme.GeeFlowPreviewWrapper
 import app.geeflow.ui.theme.GeeFlowScreenPreview
 import app.geeflow.ui.theme.GeeFlowTheme
 import geeflow.shared.feature.user.settings.generated.resources.Res
+import geeflow.shared.feature.user.settings.generated.resources.dav_profiles
+import geeflow.shared.feature.user.settings.generated.resources.dav_title
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_auto_connect
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_auto_connect_description
+import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_preferences
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_preferences_description
-import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_preferences_title
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_restore_default_profiles
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_restore_default_profiles_description
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_temperature_unit
@@ -67,7 +70,7 @@ private fun Content(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     GeeFlowDetailScaffold(
-        title = stringResource(Res.string.user_settings_brewing_preferences_title),
+        title = stringResource(Res.string.user_settings_brewing_preferences),
         subtitle = stringResource(Res.string.user_settings_brewing_preferences_description),
         navIconClick = { onEvent(BackClicked) },
         scrollBehavior = scrollBehavior,
@@ -113,6 +116,13 @@ private fun BrewingContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onEvent(RestoreDefaultProfilesClicked) },
+        )
+        GeeFlowNavigationListItem(
+            title = stringResource(Res.string.dav_title),
+            subtitle = stringResource(Res.string.dav_profiles),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onEvent(WebDavClicked) },
         )
     }
 }

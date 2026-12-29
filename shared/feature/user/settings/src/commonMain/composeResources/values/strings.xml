@@ -22,7 +22,7 @@
     <string name="user_settings_profile_delete_confirmation">Are you sure you want to delete this profile? This action cannot be undone.</string>
     <string name="user_settings_profile_rename_title">Change Name</string>
     <string name="user_settings_profile_rename_name_hint">Name</string>
-    <string name="user_settings_brewing_preferences">Brewing Preferences</string>
+    <string name="user_settings_brewing_preferences">Brewing</string>
     <string name="user_settings_brewing_preferences_description">Units, auto-connect and profiles</string>
     <string name="user_settings_appearance">Appearance &amp; Display</string>
     <string name="user_settings_appearance_description">Theme, language and screen</string>
@@ -62,7 +62,6 @@
     <string name="user_settings_appearance_palette_style_expressive">Expressive</string>
 
     <!-- Brewing Preferences Settings -->
-    <string name="user_settings_brewing_preferences_title">Brewing Preferences</string>
     <string name="user_settings_brewing_auto_connect">Auto-connect</string>
     <string name="user_settings_brewing_auto_connect_description">Connect to your machine when you return to the app</string>
     <string name="user_settings_brewing_temperature_unit">Temperature Unit</string>
@@ -85,4 +84,15 @@
     <string name="user_settings_about_version">Version</string>
     <string name="user_settings_appearance_keep_screen_on_only_while_charging">Only While Charging</string>
     <string name="user_settings_appearance_keep_screen_on_only_while_charging_description">Keep the screen on only when the device is connected to power</string>
+    <string name="dav_title">WebDAV</string>
+    <string name="dav_profiles">Profile sync</string>
+    <string name="dav_folder">WebDAV folder URL</string>
+    <string name="dav_password">App password</string>
+    <string name="dav_auto">Automatic sync</string>
+    <string name="dav_when">On opening, returning to the app and after changes</string>
+    <string name="dav_sync">Sync now</string>
+    <string name="dav_access">Check the login and write permissions.</string>
+    <string name="dav_invalid">Check the HTTPS address and profile data.</string>
+    <string name="dav_update">Update GeeFlow to sync.</string>
+    <string name="dav_etag">The server must support strong ETags.</string>
 </resources>

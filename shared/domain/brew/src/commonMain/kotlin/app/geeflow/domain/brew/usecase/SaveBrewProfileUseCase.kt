@@ -33,6 +33,7 @@ class SaveBrewProfileUseCase(
         coffee?.validate()
         val userId = getSelectedUserUseCase().first()?.id ?: error("no user selected")
         val existing = brewProfileRepository.getBrewProfileById(id)
+        check(id == BrewProfile.NEW_ID || existing != null) { "Profile no longer exists" }
         require(existing == null || existing.userId == userId) { "Profile belongs to another user" }
         val profile = existing?.copy(
             name = name,

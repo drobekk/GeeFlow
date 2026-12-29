@@ -193,4 +193,5 @@
     <string name="profile_editor_grinding_speed">Rychlost mletí</string>
     <string name="profile_editor_single_dose_set_grinder">Nastavit mlýnek</string>
     <string name="profile_list_grinder_settings_sent">Nastavení mlýnku odesláno</string>
+    <string name="profile_remote_pin">Připnuto na jiném zařízení. Pro změnu programu tam profil odepněte.</string>
 </resources>

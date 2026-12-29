@@ -9,5 +9,6 @@ sealed interface BrewingPreferencesEvent {
     data class TemperatureUnitChanged(val unit: TemperatureUnit) : BrewingPreferencesEvent
     data object RestoreDefaultProfilesClicked : BrewingPreferencesEvent
     data object RestoreDefaultProfilesConfirmed : BrewingPreferencesEvent
+    data object WebDavClicked : BrewingPreferencesEvent
     data object DialogDismissed : BrewingPreferencesEvent
 }

@@ -94,4 +94,8 @@
     <string name="device_model_title">咖啡机型号</string>
     <string name="device_model_select">请选择您的咖啡机型号。这决定了 GeeFlow 与设备的通信方式。选择错误的型号可能导致通信错误。</string>
     <string name="common_hot_water">热水</string>
+    <string name="dav_last_sync">上次同步 %1$s</string>
+    <string name="dav_refresh">立即刷新</string>
+    <string name="dav_success">配置文件已同步</string>
+    <string name="dav_error">同步失败。请检查服务器和网络连接。</string>
 </resources>

@@ -3,8 +3,10 @@ package app.geeflow.presentation.feature.user.settings
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy.Companion.detailPane
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy.Companion.listPane
+import androidx.compose.ui.window.DialogProperties
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.scene.DialogSceneStrategy
 import app.geeflow.navigation.NavFeature
 import app.geeflow.navigation.Navigator
 import app.geeflow.navigation.destination.UserSettings
@@ -15,6 +17,8 @@ import app.geeflow.presentation.feature.user.settings.appearance.AppearanceSetti
 import app.geeflow.presentation.feature.user.settings.appearance.AppearanceSettingsViewModel
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesScreen
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesViewModel
+import app.geeflow.presentation.feature.user.settings.brewing.webdav.WebDavDialog
+import app.geeflow.presentation.feature.user.settings.brewing.webdav.WebDavViewModel
 import app.geeflow.presentation.feature.user.settings.main.UserSettingsDetailsPlaceholder
 import app.geeflow.presentation.feature.user.settings.main.UserSettingsScreen
 import app.geeflow.presentation.feature.user.settings.main.UserSettingsViewModel
@@ -34,6 +38,9 @@ internal object BrewingPreferencesSettings : NavKey
 
 @Serializable
 internal object AppearanceSettings : NavKey
+
+@Serializable
+internal object WebDavConfiguration : NavKey
 
 @Serializable
 internal object AboutSettings : NavKey
@@ -66,6 +73,10 @@ internal class UserSettingsNavFeature : NavFeature {
             AppearanceSettingsScreen(viewModel, navigator)
         }
 
+        entry<WebDavConfiguration>(metadata = DialogSceneStrategy.dialog(DialogProperties())) {
+            WebDavDialog(koinViewModel<WebDavViewModel>(), navigator)
+        }
+
         entry<AboutSettings>(metadata = detailPane()) {
             val viewModel = koinViewModel<AboutViewModel>()
             AboutScreen(viewModel, navigator)
@@ -82,6 +93,7 @@ internal class UserSettingsNavFeature : NavFeature {
             subclass(ProfileSettings::class, ProfileSettings.serializer())
             subclass(BrewingPreferencesSettings::class, BrewingPreferencesSettings.serializer())
             subclass(AppearanceSettings::class, AppearanceSettings.serializer())
+            subclass(WebDavConfiguration::class, WebDavConfiguration.serializer())
             subclass(AboutSettings::class, AboutSettings.serializer())
             subclass(LicensesList::class, LicensesList.serializer())
         }

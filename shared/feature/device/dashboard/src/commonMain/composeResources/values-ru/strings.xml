@@ -193,4 +193,5 @@
     <string name="profile_editor_grinding_speed">Скорость помола</string>
     <string name="profile_editor_single_dose_set_grinder">Настроить кофемолку</string>
     <string name="profile_list_grinder_settings_sent">Настройки кофемолки отправлены</string>
+    <string name="profile_remote_pin">Профиль закреплён на другом устройстве. Открепите его там для изменения программы.</string>
 </resources>

@@ -248,6 +248,7 @@ internal class DeviceDashboardViewModel(
 
     private fun onProfileSelected(id: String?) = launchCatching(::onError) {
         selectedProfileId = id
+        if (id == null) modify { if (brew.profileId != null) copy(brew = Brew()) else this }
         val profileId = id?.toLongOrNull() ?: return@launchCatching
         val profile = getBrewProfileUseCase(profileId) ?: return@launchCatching
         selectProfile(profile)

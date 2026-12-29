@@ -193,4 +193,5 @@
     <string name="profile_editor_grinding_speed">Velocidad de molienda</string>
     <string name="profile_editor_single_dose_set_grinder">Ajustar molinillo</string>
     <string name="profile_list_grinder_settings_sent">Ajustes del molinillo enviados</string>
+    <string name="profile_remote_pin">Fijado en otro dispositivo. Desvincúlalo allí para cambiar el programa.</string>
 </resources>

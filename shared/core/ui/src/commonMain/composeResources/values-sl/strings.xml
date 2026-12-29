@@ -86,4 +86,8 @@
     <string name="device_model_title">Model aparata</string>
     <string name="device_model_select">Izberite model svojega aparata. Določa način komunikacije GeeFlow z napravo. Napačna izbira lahko povzroči napake v komunikaciji.</string>
     <string name="common_hot_water">Vroča voda</string>
+    <string name="dav_last_sync">Zadnja sinhronizacija %1$s</string>
+    <string name="dav_refresh">Osveži zdaj</string>
+    <string name="dav_success">Profili sinhronizirani</string>
+    <string name="dav_error">Sinhronizacija ni uspela. Preverite strežnik in povezavo.</string>
 </resources>

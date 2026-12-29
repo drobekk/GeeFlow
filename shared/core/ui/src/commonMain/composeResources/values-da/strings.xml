@@ -84,4 +84,8 @@
     <string name="device_model_title">Maskinmodel</string>
     <string name="device_model_select">Vælg din maskines model. Den bestemmer, hvordan GeeFlow kommunikerer med enheden. Et forkert valg kan medføre kommunikationsfejl.</string>
     <string name="common_hot_water">Varmt vand</string>
+    <string name="dav_last_sync">Seneste synkronisering %1$s</string>
+    <string name="dav_refresh">Opdater nu</string>
+    <string name="dav_success">Profiler synkroniseret</string>
+    <string name="dav_error">Synkronisering mislykkedes. Kontrollér server og forbindelse.</string>
 </resources>

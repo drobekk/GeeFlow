@@ -51,6 +51,7 @@ import co.touchlab.kermit.Logger
 import geeflow.shared.feature.device.dashboard.generated.resources.Res
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_bound_requires_connection
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_experimental_info
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_remote_pin
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.getString
 import org.koin.core.annotation.InjectedParam
@@ -256,6 +257,10 @@ internal class ProfileEditorViewModel(
         val original = session.sourceProfile
         val machineSettingsChanged = original == null || profile.program != original.program ||
             profile.finishCondition != original.finishCondition || profile.singleDoseSettings != original.singleDoseSettings
+        if (machineSettingsChanged && original?.pinnedRemotely == true) {
+            emitEvent(ShowSnackbar(getString(Res.string.profile_remote_pin)))
+            return@launchCatching
+        }
         if (machineSettingsChanged && profile.id == boundProfileId && !getProfileSupport(args.deviceId, profile).bindingAllowed) {
             profile = profile.copy(id = BrewProfile.NEW_ID)
         }

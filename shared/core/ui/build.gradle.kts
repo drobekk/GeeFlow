@@ -16,6 +16,7 @@ kotlin {
             implementation(libs.filekit.coil)
             implementation(libs.coil.compose)
             implementation(libs.materialKolor)
+            implementation(libs.kotlinx.datetime)
         }
         androidMain.dependencies {
             implementation(libs.androidx.appcompat)

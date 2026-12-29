@@ -17,8 +17,8 @@
     <string name="user_settings_profile_delete_confirmation">Supprimer ce profil ? Cette action est irréversible.</string>
     <string name="user_settings_profile_rename_title">Modifier le nom</string>
     <string name="user_settings_profile_rename_name_hint">Nom</string>
-    <string name="user_settings_brewing_preferences">Préférences d’extraction</string>
-    <string name="user_settings_brewing_preferences_description">Unités, auto-connexion et profils</string>
+    <string name="user_settings_brewing_preferences">Extraction</string>
+    <string name="user_settings_brewing_preferences_description">Unités, connexion et profils</string>
     <string name="user_settings_appearance">Apparence &amp; Affichage</string>
     <string name="user_settings_appearance_description">Thème, langue et écran</string>
     <string name="user_settings_about">À propos</string>
@@ -55,7 +55,6 @@
     <string name="user_settings_appearance_palette_style_neutral">Neutre</string>
     <string name="user_settings_appearance_palette_style_vibrant">Vibrant</string>
     <string name="user_settings_appearance_palette_style_expressive">Expressif</string>
-    <string name="user_settings_brewing_preferences_title">Préférences d’extraction</string>
     <string name="user_settings_brewing_auto_connect">Auto-connexion</string>
     <string name="user_settings_brewing_auto_connect_description">Connexion à la machine au retour dans l’app</string>
     <string name="user_settings_brewing_temperature_unit">Unité de température</string>
@@ -74,4 +73,14 @@
     <string name="user_settings_about_licenses">Licences open source</string>
     <string name="user_settings_about_licenses_description">Informations sur les logiciels tiers</string>
     <string name="user_settings_about_version">Version</string>
+    <string name="dav_profiles">Synchronisation des profils</string>
+    <string name="dav_folder">URL du dossier WebDAV</string>
+    <string name="dav_password">Mot de passe d’application</string>
+    <string name="dav_auto">Synchronisation automatique</string>
+    <string name="dav_when">Au démarrage, au retour dans l’application et après chaque modification</string>
+    <string name="dav_sync">Synchroniser maintenant</string>
+    <string name="dav_access">Vérifiez les identifiants et les droits d’écriture.</string>
+    <string name="dav_invalid">Vérifiez l’adresse HTTPS et les données des profils.</string>
+    <string name="dav_update">Mettez GeeFlow à jour pour synchroniser.</string>
+    <string name="dav_etag">Le serveur doit prendre en charge les ETags forts.</string>
 </resources>

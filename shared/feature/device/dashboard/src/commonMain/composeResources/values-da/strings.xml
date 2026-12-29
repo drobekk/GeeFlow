@@ -193,4 +193,5 @@
     <string name="profile_editor_grinding_speed">Kværnhastighed</string>
     <string name="profile_editor_single_dose_set_grinder">Indstil kværn</string>
     <string name="profile_list_grinder_settings_sent">Kværnindstillinger sendt</string>
+    <string name="profile_remote_pin">Fastgjort på en anden enhed. Frigør profilen der for at ændre programmet.</string>
 </resources>

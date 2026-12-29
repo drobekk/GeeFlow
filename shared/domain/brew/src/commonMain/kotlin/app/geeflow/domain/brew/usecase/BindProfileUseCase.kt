@@ -26,7 +26,7 @@ class BindProfileUseCase(
      */
     @Throws(IllegalStateException::class, ProfileBindingNotAllowedException::class)
     suspend operator fun invoke(deviceId: Long, profile: BrewProfile) = with(provider.getController(deviceId)) {
-        if (!assessProfile(profile).bindingAllowed) {
+        if (profile.pinnedRemotely || !assessProfile(profile).bindingAllowed) {
             throw ProfileBindingNotAllowedException()
         }
         requireConnected(deviceId)

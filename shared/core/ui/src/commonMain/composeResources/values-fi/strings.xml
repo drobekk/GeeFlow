@@ -84,4 +84,8 @@
     <string name="device_model_title">Laitteen malli</string>
     <string name="device_model_select">Valitse kahvikoneesi malli. Se määrittää, miten GeeFlow viestii laitteen kanssa. Väärä valinta voi aiheuttaa viestintävirheitä.</string>
     <string name="common_hot_water">Kuuma vesi</string>
+    <string name="dav_last_sync">Viimeisin synkronointi %1$s</string>
+    <string name="dav_refresh">Päivitä nyt</string>
+    <string name="dav_success">Profiilit synkronoitu</string>
+    <string name="dav_error">Synkronointi epäonnistui. Tarkista palvelin ja yhteys.</string>
 </resources>

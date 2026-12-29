@@ -3,14 +3,19 @@ package app.geeflow.app
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import app.geeflow.app.autoflush.AutoFlushHost
 import app.geeflow.app.navigation.RootNavigation
 import app.geeflow.app.screensaver.ScreensaverContainer
 import app.geeflow.app.theme.rememberAppColorScheme
 import app.geeflow.app.theme.rememberAppearanceSettings
 import app.geeflow.app.theme.toUiThemeMode
+import app.geeflow.domain.brew.ProfileSyncCoordinator
 import app.geeflow.platform.FullScreenEffect
 import app.geeflow.platform.ThemeModeEffect
 import app.geeflow.platform.isKeepScreenOnSupported
@@ -20,6 +25,7 @@ import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import io.github.vinceglb.filekit.coil.addPlatformFileSupport
 import org.koin.compose.KoinApplication
+import org.koin.compose.koinInject
 import org.koin.plugin.module.dsl.koinConfiguration
 import app.geeflow.data.user.model.ThemeMode as UserThemeMode
 
@@ -57,6 +63,11 @@ fun App(closeApp: () -> Unit) {
                 appearance.keepScreenOn && (!appearance.keepScreenOnOnlyWhileCharging || connectedToPower),
             )
             AutoFlushHost()
+            val sync = koinInject<ProfileSyncCoordinator>()
+            val lifecycle = LocalLifecycleOwner.current.lifecycle
+            LaunchedEffect(lifecycle, sync) {
+                lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { sync.observe() }
+            }
         }
     }
 }

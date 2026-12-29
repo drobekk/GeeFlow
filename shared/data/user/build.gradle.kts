@@ -20,6 +20,8 @@ sqldelight {
 
 kotlin {
     sourceSets {
+        jvmMain.dependencies { implementation(libs.java.keyring) }
+        iosMain.dependencies { implementation(libs.apple.keychain) }
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
