@@ -4,6 +4,7 @@ import app.geeflow.data.brew.model.BrewProfile
 import app.geeflow.data.brew.model.Condition
 import app.geeflow.data.brew.model.ProfileStep
 import app.geeflow.data.user.model.WebDavSettings
+import com.sun.net.httpserver.HttpServer
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -12,7 +13,9 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import java.net.InetSocketAddress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -163,15 +166,64 @@ class WebDavClientTest {
     }
 
     @Test
-    fun `when the URL includes credentials or uses HTTP then no credentials are sent`() {
+    fun `when a local HTTP server redirects then the client stops at the original address`() = runBlocking {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/dav/") { exchange ->
+            exchange.responseHeaders.add("Location", "/redirected")
+            exchange.sendResponseHeaders(302, -1)
+            exchange.close()
+        }
+        server.start()
+        val account = config.copy(folder = "http://127.0.0.1:${server.address.port}/dav")
+
+        val error = try {
+            createWebDavClient(localHttp = true).use { client ->
+                assertFailsWith<WebDavException> { synchronize(client, account, "test", 7) { it } }
+            }
+        } finally {
+            server.stop(0)
+        }
+
+        assertEquals(WebDavError.Server, error.reason)
+    }
+
+    @Test
+    fun `when HTTP uses a private or loopback IPv4 address then the URL is accepted`() {
+        val hosts = listOf("10.0.0.1", "172.16.0.1", "172.31.255.254", "192.168.1.1", "127.0.0.1")
+
+        val urls = hosts.map { config.copy(folder = "HTTP://$it:8080/dav/").collectionUrl() }
+
+        assertEquals(hosts, urls.map { it.host })
+        assertTrue(urls.all { it.port == 8080 && it.encodedPath == "/dav/geeflow-profiles.json" })
+    }
+
+    @Test
+    fun `when the address is unsafe then no request is sent`() = runTest {
         val urls = listOf(
             "http://server/dav",
+            "http://172.15.255.255",
+            "http://172.32.0.0",
+            "http://192.168.0.1.example.org",
+            "http://192.168.0.1@server",
+            "http://10.1.2.3:65536",
+            "http://10.1.2.256",
+            "http://10.1.02.3",
+            "http://10.1.2",
+            "http://169.254.169.254",
+            "http://8.8.8.8",
             "https://user:password@server/dav",
             "https://server/dav?secret",
         )
 
-        val errors = urls.map { runCatching { config.copy(folder = it).collectionUrl() } }
+        val engine = MockEngine { respond("", HttpStatusCode.NotFound) }
+
+        val errors = HttpClient(engine).use { client ->
+            urls.map { folder ->
+                runCatching { synchronize(client, config.copy(folder = folder), "secret", 7) { it } }
+            }
+        }
 
         assertTrue(errors.all { it.isFailure })
+        assertTrue(engine.requestHistory.isEmpty())
     }
 }

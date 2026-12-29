@@ -7,6 +7,7 @@ import app.geeflow.core.presentation.BaseViewModel
 import app.geeflow.core.presentation.launch
 import app.geeflow.core.presentation.launchCatching
 import app.geeflow.data.user.model.WebDavSettings
+import app.geeflow.data.user.model.localWebDavHost
 import app.geeflow.domain.brew.ProfileSyncCoordinator
 import app.geeflow.domain.brew.SyncResult
 import app.geeflow.domain.user.usecase.GetSelectedUserUseCase
@@ -66,7 +67,11 @@ internal class WebDavViewModel(
         launchCatching({ modify { copy(status = SyncResult.Unavailable) } }) {
             when (event) {
                 WebDavEvent.Back -> Unit
-                WebDavEvent.Sync -> sync(id, state)
+                WebDavEvent.PermissionDenied -> modify { copy(permissionDenied = true) }
+                WebDavEvent.Sync -> {
+                    modify { copy(permissionDenied = false) }
+                    sync(id, state)
+                }
                 WebDavEvent.Disconnect -> disconnect(id)
                 is WebDavEvent.Automatic -> setAutomatic(id, event.enabled)
             }
@@ -106,8 +111,13 @@ internal class WebDavForm(account: WebDavSettings? = null) {
     val username = TextFieldState(account?.username.orEmpty())
     val password = TextFieldState()
 
+    private val address get() = folder.text.toString().trim()
+    val usesHttp get() = address.startsWith("http://", ignoreCase = true)
+    val requiresNetworkAccess get() = localWebDavHost(address)?.startsWith("127.") == false
+
     fun isComplete(connected: Boolean): Boolean =
-        folder.text.isNotBlank() && username.text.isNotBlank() && (connected || password.text.isNotEmpty())
+        (!usesHttp || localWebDavHost(address) != null) &&
+            folder.text.isNotBlank() && username.text.isNotBlank() && (connected || password.text.isNotEmpty())
 
     fun load(account: WebDavSettings) {
         folder.setTextAndPlaceCursorAtEnd(account.folder)
@@ -122,6 +132,7 @@ internal class WebDavForm(account: WebDavSettings? = null) {
 }
 
 internal data class WebDavViewState(
+    val permissionDenied: Boolean = false,
     val ready: Boolean = false,
     val account: WebDavSettings? = null,
     val automatic: Boolean = false,
@@ -131,6 +142,7 @@ internal data class WebDavViewState(
 
 internal sealed interface WebDavEvent {
     data object Back : WebDavEvent
+    data object PermissionDenied : WebDavEvent
     data object Sync : WebDavEvent
     data object Disconnect : WebDavEvent
     data class Automatic(val enabled: Boolean) : WebDavEvent

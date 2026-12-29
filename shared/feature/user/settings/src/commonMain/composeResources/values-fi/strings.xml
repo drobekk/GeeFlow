@@ -80,7 +80,9 @@
     <string name="dav_when">Käynnistyessä, sovellukseen palatessa ja muutosten jälkeen</string>
     <string name="dav_sync">Synkronoi nyt</string>
     <string name="dav_access">Tarkista tunnukset ja kirjoitusoikeudet.</string>
-    <string name="dav_invalid">Tarkista HTTPS-osoite ja profiilitiedot.</string>
+    <string name="dav_http_warning">HTTP lähettää salasanan ja profiilit salaamattomina. Käytä paikallista IPv4-osoitetta vain luotetussa verkossa.</string>
+    <string name="dav_permission">Salli lähiverkon käyttö, jotta voit synkronoida tämän palvelimen kanssa.</string>
+    <string name="dav_invalid">Tarkista WebDAV-osoite ja profiilitiedot.</string>
     <string name="dav_update">Päivitä GeeFlow synkronointia varten.</string>
     <string name="dav_etag">Palvelimen on tuettava vahvoja ETag-tunnisteita.</string>
 </resources>

@@ -91,7 +91,9 @@
     <string name="dav_when">启动、返回应用及修改后同步</string>
     <string name="dav_sync">立即同步</string>
     <string name="dav_access">请检查登录信息和写入权限。</string>
-    <string name="dav_invalid">请检查 HTTPS 地址和配置文件数据。</string>
+    <string name="dav_http_warning">HTTP 会以明文传输密码和配置文件。请仅在受信任的网络中使用本地 IPv4 地址。</string>
+    <string name="dav_permission">请允许访问本地网络，以便与此服务器同步。</string>
+    <string name="dav_invalid">请检查 WebDAV 地址和配置文件数据。</string>
     <string name="dav_update">请更新 GeeFlow 以同步。</string>
     <string name="dav_etag">服务器必须支持强 ETag。</string>
 </resources>

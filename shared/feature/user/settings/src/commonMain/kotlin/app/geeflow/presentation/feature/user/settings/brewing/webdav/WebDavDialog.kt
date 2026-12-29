@@ -42,8 +42,10 @@ import geeflow.shared.feature.user.settings.generated.resources.dav_access
 import geeflow.shared.feature.user.settings.generated.resources.dav_auto
 import geeflow.shared.feature.user.settings.generated.resources.dav_etag
 import geeflow.shared.feature.user.settings.generated.resources.dav_folder
+import geeflow.shared.feature.user.settings.generated.resources.dav_http_warning
 import geeflow.shared.feature.user.settings.generated.resources.dav_invalid
 import geeflow.shared.feature.user.settings.generated.resources.dav_password
+import geeflow.shared.feature.user.settings.generated.resources.dav_permission
 import geeflow.shared.feature.user.settings.generated.resources.dav_sync
 import geeflow.shared.feature.user.settings.generated.resources.dav_title
 import geeflow.shared.feature.user.settings.generated.resources.dav_update
@@ -60,12 +62,25 @@ internal fun WebDavDialog(
 
     NavigatorEffect(navigator, viewModel.navEvent)
 
+    val requestAccess = rememberNetworkAccess { granted ->
+        viewModel.handleEvent(if (granted) WebDavEvent.Sync else WebDavEvent.PermissionDenied)
+    }
+
     WebDavContent(
         state = state,
         form = viewModel.form,
-        onEvent = viewModel::handleEvent,
+        onEvent = { event ->
+            if (event == WebDavEvent.Sync && viewModel.form.requiresNetworkAccess) {
+                requestAccess()
+            } else {
+                viewModel.handleEvent(event)
+            }
+        },
     )
 }
+
+@Composable
+internal expect fun rememberNetworkAccess(onResult: (Boolean) -> Unit): () -> Unit
 
 @Composable
 private fun WebDavContent(
@@ -111,7 +126,7 @@ private fun WebDavContent(
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
 
-            SyncError(state.status)
+            SyncError(state)
 
             VerticalSpacer(24.dp)
 
@@ -179,6 +194,15 @@ private fun AccountFields(
         lineLimits = TextFieldLineLimits.SingleLine,
     )
 
+    if (form.usesHttp) {
+        VerticalSpacer(8.dp)
+        Text(
+            text = stringResource(Res.string.dav_http_warning),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+
     VerticalSpacer(16.dp)
 
     GeeFlowOutlinedTextField(
@@ -204,13 +228,14 @@ private fun AccountFields(
 }
 
 @Composable
-private fun SyncError(status: SyncResult?) {
-    val message = when (status) {
-        SyncResult.Access -> Res.string.dav_access
-        SyncResult.Invalid -> Res.string.dav_invalid
-        SyncResult.Update -> Res.string.dav_update
-        SyncResult.NoETag -> Res.string.dav_etag
-        SyncResult.Unavailable -> CoreRes.string.dav_error
+private fun SyncError(state: WebDavViewState) {
+    val message = when {
+        state.permissionDenied -> Res.string.dav_permission
+        state.status == SyncResult.Access -> Res.string.dav_access
+        state.status == SyncResult.Invalid -> Res.string.dav_invalid
+        state.status == SyncResult.Update -> Res.string.dav_update
+        state.status == SyncResult.NoETag -> Res.string.dav_etag
+        state.status == SyncResult.Unavailable -> CoreRes.string.dav_error
         else -> return
     }
 
@@ -237,6 +262,13 @@ private fun SetupPreview() {
 @PreviewWrapper(GeeFlowPreviewWrapper::class)
 @Composable
 @GeeFlowComponentPreview
+private fun LocalHttpPreview() {
+    AccountPreview(status = SyncResult.Success, folder = "http://192.168.1.10/dav")
+}
+
+@PreviewWrapper(GeeFlowPreviewWrapper::class)
+@Composable
+@GeeFlowComponentPreview
 private fun ConnectedPreview() {
     AccountPreview(status = SyncResult.Success)
 }
@@ -249,9 +281,9 @@ private fun AccessErrorPreview() {
 }
 
 @Composable
-private fun AccountPreview(status: SyncResult) {
+private fun AccountPreview(status: SyncResult, folder: String = "https://example.org/dav/coffee") {
     val account = WebDavSettings(
-        folder = "https://example.org/dav/coffee",
+        folder = folder,
         username = "Alex",
         automatic = true,
     )

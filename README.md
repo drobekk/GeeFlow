@@ -84,7 +84,7 @@ GeeFlow displays machine errors in a dedicated dialog, with descriptions for kno
 - Visual profile editor with per-step editing and descriptions
 - Profiles are per-user; a set of defaults ships with the app and can be restored
 - Share one profile as JSON by swiping its row. Long press + to import a copy.
-- Optional two-way sync in **User settings > Brewing > WebDAV**. Use the same private HTTPS WebDAV folder and an app password on each device. The folder must already exist and support strong ETags and conditional writes. Use a separate folder for each collection.
+- Optional two-way sync in **User settings > Brewing > WebDAV**. Use the same private HTTPS WebDAV folder and an app password on each device. HTTP is allowed only for private IPv4 addresses and loopback. It exposes credentials and profiles in transit. The folder must already exist and support strong ETags and conditional writes. Use a separate folder for each collection.
 - **Sync now** merges the local collection with `geeflow-profiles.json`. Automatic sync runs when the app opens, returns to the foreground or detects changes. The latest edit wins, including deletions, so keep device clocks synchronized. For historical backups enable versioning on your server.
 - A profile pinned to a machine stays protected on other devices. You can edit its description and coffee details there. Unpin it on the original device and sync before disconnecting to release the lock.
 - Bind compatible profiles to the machine's paddle/button for native execution; once bound, edits are synced to the machine as you save them, and a failed sync aborts the save

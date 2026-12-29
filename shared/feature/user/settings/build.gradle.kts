@@ -18,6 +18,8 @@ koinCompiler {
 
 kotlin {
     sourceSets {
+        androidMain.dependencies { implementation(libs.androidx.activity.compose) }
+
         commonMain.dependencies {
             implementation(projects.shared.core.commerce)
             implementation(projects.shared.core.navigation)

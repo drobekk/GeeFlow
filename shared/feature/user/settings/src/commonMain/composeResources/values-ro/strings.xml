@@ -80,7 +80,9 @@
     <string name="dav_when">La pornire, la revenirea în aplicație și după modificări</string>
     <string name="dav_sync">Sincronizează acum</string>
     <string name="dav_access">Verifică datele de conectare și permisiunile de scriere.</string>
-    <string name="dav_invalid">Verifică adresa HTTPS și datele profilurilor.</string>
+    <string name="dav_http_warning">HTTP trimite parola și profilurile fără criptare. Folosește o adresă IPv4 locală doar într-o rețea de încredere.</string>
+    <string name="dav_permission">Permite accesul la rețeaua locală pentru sincronizarea cu acest server.</string>
+    <string name="dav_invalid">Verifică adresa WebDAV și datele profilurilor.</string>
     <string name="dav_update">Actualizează GeeFlow pentru sincronizare.</string>
     <string name="dav_etag">Serverul trebuie să accepte ETag puternic.</string>
 </resources>

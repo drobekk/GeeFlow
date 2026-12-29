@@ -1,7 +1,9 @@
 package app.geeflow.data.brew.sync
 
 import app.geeflow.data.user.model.WebDavSettings
+import app.geeflow.data.user.model.localWebDavHost
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.basicAuth
 import io.ktor.client.request.header
@@ -24,23 +26,25 @@ import org.koin.core.annotation.Singleton
 
 @Singleton
 class WebDavClient {
-    private val client by lazy {
-        HttpClient {
-            followRedirects = false
-            install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MS }
-        }
-    }
+    private val secureClient by lazy { createWebDavClient(localHttp = false) }
+    private val localClient by lazy { createWebDavClient(localHttp = true) }
 
     suspend fun exchange(
         settings: WebDavSettings,
         password: String,
         userId: Long,
         merge: (ProfileCollection) -> ProfileCollection,
-    ): ProfileCollection = synchronize(client, settings, password, userId, merge)
-
-    private companion object {
-        const val TIMEOUT_MS = 30000L
+    ): ProfileCollection {
+        val client = if (settings.folder.startsWith("http://", ignoreCase = true)) localClient else secureClient
+        return synchronize(client, settings, password, userId, merge)
     }
+}
+
+internal expect fun createWebDavClient(localHttp: Boolean): HttpClient
+
+internal fun HttpClientConfig<*>.configureWebDav() {
+    followRedirects = false
+    install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MS }
 }
 
 @Suppress("InjectDispatcher")
@@ -129,7 +133,10 @@ private suspend fun HttpClient.upload(
 internal fun WebDavSettings.collectionUrl(): Url {
     val url = Url(folder.trimEnd('/') + "/geeflow-profiles.json")
 
-    require(folder.startsWith("https://", ignoreCase = true) && url.protocol == URLProtocol.HTTPS)
+    val secure = folder.startsWith("https://", ignoreCase = true) && url.protocol == URLProtocol.HTTPS
+    val localHttp = folder.startsWith("http://", ignoreCase = true) &&
+        url.protocol == URLProtocol.HTTP && url.host == localWebDavHost(folder)
+    require(secure || localHttp)
     require(url.host.isNotBlank() && url.user == null && url.password == null)
     require(folder.none { it in "?#\\" || it.isISOControl() })
     require(username.isNotBlank() && ':' !in username)
@@ -153,5 +160,6 @@ enum class WebDavError {
     Server,
 }
 
+private const val TIMEOUT_MS = 30000L
 private const val MAX_ATTEMPTS = 3
 private val StrongTag = Regex("\"[^\"\\r\\n]*\"")

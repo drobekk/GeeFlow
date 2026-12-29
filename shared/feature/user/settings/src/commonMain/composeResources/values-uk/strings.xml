@@ -80,7 +80,9 @@
     <string name="dav_when">Під час запуску, повернення в застосунок і після змін</string>
     <string name="dav_sync">Синхронізувати</string>
     <string name="dav_access">Перевірте дані для входу й дозволи на запис.</string>
-    <string name="dav_invalid">Перевірте адресу HTTPS і дані профілів.</string>
+    <string name="dav_http_warning">HTTP передає пароль і профілі без шифрування. Використовуйте локальну адресу IPv4 лише в довіреній мережі.</string>
+    <string name="dav_permission">Дозвольте доступ до локальної мережі для синхронізації з цим сервером.</string>
+    <string name="dav_invalid">Перевірте адресу WebDAV і дані профілів.</string>
     <string name="dav_update">Оновіть GeeFlow для синхронізації.</string>
     <string name="dav_etag">Сервер має підтримувати сильні ETag.</string>
 </resources>

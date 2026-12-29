@@ -80,7 +80,9 @@
     <string name="dav_when">Pri pokretanju, povratku u aplikaciju i nakon promjena</string>
     <string name="dav_sync">Sinkroniziraj sada</string>
     <string name="dav_access">Provjerite prijavu i dopuštenja za pisanje.</string>
-    <string name="dav_invalid">Provjerite HTTPS adresu i podatke profila.</string>
+    <string name="dav_http_warning">HTTP šalje lozinku i profile bez šifriranja. Koristite lokalnu IPv4 adresu samo na pouzdanoj mreži.</string>
+    <string name="dav_permission">Dopustite pristup lokalnoj mreži za sinkronizaciju s ovim poslužiteljem.</string>
+    <string name="dav_invalid">Provjerite WebDAV adresu i podatke profila.</string>
     <string name="dav_update">Ažurirajte GeeFlow za sinkronizaciju.</string>
     <string name="dav_etag">Poslužitelj mora podržavati jake ETag oznake.</string>
 </resources>

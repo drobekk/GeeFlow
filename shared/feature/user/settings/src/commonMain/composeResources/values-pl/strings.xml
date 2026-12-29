@@ -80,7 +80,9 @@
     <string name="dav_when">Przy uruchomieniu, powrocie do aplikacji i po zmianach</string>
     <string name="dav_sync">Synchronizuj teraz</string>
     <string name="dav_access">Sprawdź dane logowania i uprawnienia do zapisu.</string>
-    <string name="dav_invalid">Sprawdź adres HTTPS i dane profili.</string>
+    <string name="dav_http_warning">HTTP przesyła hasło i profile bez szyfrowania. Używaj tylko lokalnego adresu IPv4 w zaufanej sieci.</string>
+    <string name="dav_permission">Zezwól na dostęp do sieci lokalnej, aby synchronizować profile z tym serwerem.</string>
+    <string name="dav_invalid">Sprawdź adres WebDAV i dane profili.</string>
     <string name="dav_update">Zaktualizuj GeeFlow, aby synchronizować profile.</string>
     <string name="dav_etag">Serwer musi obsługiwać silne znaczniki ETag.</string>
 </resources>

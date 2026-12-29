@@ -80,7 +80,9 @@
     <string name="dav_when">Pri spustení, návrate do aplikácie a po zmenách</string>
     <string name="dav_sync">Synchronizovať teraz</string>
     <string name="dav_access">Skontrolujte prihlasovacie údaje a práva na zápis.</string>
-    <string name="dav_invalid">Skontrolujte adresu HTTPS a údaje profilov.</string>
+    <string name="dav_http_warning">HTTP odosiela heslo a profily bez šifrovania. Lokálnu adresu IPv4 používajte iba v dôveryhodnej sieti.</string>
+    <string name="dav_permission">Povoľte prístup k lokálnej sieti na synchronizáciu s týmto serverom.</string>
+    <string name="dav_invalid">Skontrolujte adresu WebDAV a údaje profilov.</string>
     <string name="dav_update">Na synchronizáciu aktualizujte GeeFlow.</string>
     <string name="dav_etag">Server musí podporovať silné značky ETag.</string>
 </resources>

@@ -92,7 +92,9 @@
     <string name="dav_when">On opening, returning to the app and after changes</string>
     <string name="dav_sync">Sync now</string>
     <string name="dav_access">Check the login and write permissions.</string>
-    <string name="dav_invalid">Check the HTTPS address and profile data.</string>
+    <string name="dav_http_warning">HTTP sends your password and profiles without encryption. Use a local IPv4 address on a trusted network only.</string>
+    <string name="dav_permission">Allow local network access to sync with this server.</string>
+    <string name="dav_invalid">Check the WebDAV address and profile data.</string>
     <string name="dav_update">Update GeeFlow to sync.</string>
     <string name="dav_etag">The server must support strong ETags.</string>
 </resources>

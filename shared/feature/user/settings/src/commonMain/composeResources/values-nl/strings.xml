@@ -80,7 +80,9 @@
     <string name="dav_when">Bij het openen, bij terugkeer naar de app en na wijzigingen</string>
     <string name="dav_sync">Nu synchroniseren</string>
     <string name="dav_access">Controleer de inloggegevens en schrijfrechten.</string>
-    <string name="dav_invalid">Controleer het HTTPS-adres en de profielgegevens.</string>
+    <string name="dav_http_warning">HTTP verstuurt je wachtwoord en profielen onversleuteld. Gebruik een lokaal IPv4-adres alleen op een vertrouwd netwerk.</string>
+    <string name="dav_permission">Sta toegang tot het lokale netwerk toe om met deze server te synchroniseren.</string>
+    <string name="dav_invalid">Controleer het WebDAV-adres en de profielgegevens.</string>
     <string name="dav_update">Werk GeeFlow bij om te synchroniseren.</string>
     <string name="dav_etag">De server moet sterke ETags ondersteunen.</string>
 </resources>

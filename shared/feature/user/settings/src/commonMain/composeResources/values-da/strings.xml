@@ -80,7 +80,9 @@
     <string name="dav_when">Ved start, når du vender tilbage til appen og efter ændringer</string>
     <string name="dav_sync">Synkroniser nu</string>
     <string name="dav_access">Kontrollér login og skriverettigheder.</string>
-    <string name="dav_invalid">Kontrollér HTTPS-adresse og profildata.</string>
+    <string name="dav_http_warning">HTTP sender adgangskoden og profilerne ukrypteret. Brug kun en lokal IPv4-adresse på et betroet netværk.</string>
+    <string name="dav_permission">Tillad adgang til det lokale netværk for at synkronisere med denne server.</string>
+    <string name="dav_invalid">Kontrollér WebDAV-adresse og profildata.</string>
     <string name="dav_update">Opdater GeeFlow for at synkronisere.</string>
     <string name="dav_etag">Serveren skal understøtte stærke ETags.</string>
 </resources>
