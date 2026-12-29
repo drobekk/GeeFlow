@@ -9,7 +9,17 @@ permissions:
   contents: write
 
 jobs:
+  validation:
+    name: Lint & Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/validate
+
   release-desktop:
+    needs: validation
     name: Release Desktop (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -48,6 +58,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   release-android:
+    needs: validation
     name: Release Android to Play Store (Internal)
     runs-on: ubuntu-latest
     concurrency:
@@ -95,6 +106,7 @@ jobs:
           status: completed
 
   release-ios:
+    needs: validation
     name: Release iOS to TestFlight
     runs-on: macos-latest
     env:

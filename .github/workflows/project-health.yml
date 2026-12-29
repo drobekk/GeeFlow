@@ -10,27 +10,31 @@ jobs:
   validation:
     name: Lint & Tests
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.tags.outputs.release }}
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'zulu'
-          
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-        
-      - name: Run Detekt
-        run: ./gradlew detekt
-        
-      - name: Run Tests
-        run: ./gradlew test
+
+      # A branch push and a tag push generate separate events even when pushed together.
+      - name: Check for a release tag on this commit
+        id: tags
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          git ls-remote --tags origin 'v*' |
+            awk -v sha="$GITHUB_SHA" '
+              $1 == sha && $2 ~ /^refs\/tags\/v[0-9]+\.[0-9]+\.[0-9]+(\^\{\})?$/ { release = 1 }
+              END { print "release=" (release ? "true" : "false") }
+            ' >> "$GITHUB_OUTPUT"
+
+      - name: Run validation
+        if: steps.tags.outputs.release != 'true'
+        uses: ./.github/actions/validate
 
   build-android:
     name: Build Android
     needs: validation
+    if: needs.validation.outputs.release != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +51,7 @@ jobs:
   build-desktop:
     name: Build Desktop (${{ matrix.os }})
     needs: validation
+    if: needs.validation.outputs.release != 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -66,6 +71,7 @@ jobs:
   build-ios:
     name: Build iOS
     needs: validation
+    if: needs.validation.outputs.release != 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

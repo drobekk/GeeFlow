@@ -1,0 +1,21 @@
+name: Lint & Tests
+description: Run Detekt and the Gradle test suite
+runs:
+  using: composite
+  steps:
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'zulu'
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v3
+
+    - name: Run Detekt
+      shell: bash
+      run: ./gradlew detekt
+
+    - name: Run Tests
+      shell: bash
+      run: ./gradlew test
