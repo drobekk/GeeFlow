@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Bojler pary włączony</string>
     <string name="device_dashboard_steam_boiler_off">Bojler pary wyłączony</string>
     <string name="profile_list_search">Szukaj</string>
+    <string name="profile_delete_pinned">Ten profil jest przypięty. Usunięcie go nie zmieni programu zapisanego w ekspresie.</string>
+    <string name="profile_delete_confirm">Tej operacji nie można cofnąć. Jeśli używasz WebDAV, profil zniknie też z pozostałych urządzeń.</string>
     <string name="profile_list_delete">Usuń profil</string>
     <string name="profile_list_duplicate">Duplikuj profil</string>
     <string name="profile_list_duplicate_name">%1$s (kopia)</string>
@@ -55,7 +57,7 @@
     <string name="profile_editor_details_name">Nazwa profilu</string>
     <string name="profile_editor_details_description">Opis</string>
     <string name="profile_editor_test">Test</string>
-    <string name="profile_editor_bound_requires_connection">Profil przypisany do maszyny. Połącz ją, by zapisać zmiany.</string>
+    <string name="profile_editor_bound_requires_connection">Aby edytować ten profil, połącz się z ekspresem, do którego jest przypięty.</string>
     <string name="profile_editor_add_step">Dodaj krok</string>
     <string name="profile_editor_remove_step">Usuń krok</string>
     <string name="profile_editor_end_step">Warunek końca</string>
@@ -190,5 +192,5 @@
     <string name="profile_details_roast_medium_dark">Średnio ciemny</string>
     <string name="profile_details_roast_dark">Ciemny</string>
     <string name="profile_details_rating_description">Jak smakowała Ci kawa?</string>
-    <string name="profile_remote_pin">Profil przypięty na innym urządzeniu. Odepnij go tam, aby zmienić program.</string>
+    <string name="profile_remote_pin">Ten profil jest przypięty. Możesz edytować tylko jego szczegóły. Aby zmienić program, utwórz kopię profilu lub przypnij inny.</string>
 </resources>

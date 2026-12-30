@@ -24,6 +24,7 @@ kotlin {
             api(projects.shared.domain.device)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.okio)
         }
     }
 }

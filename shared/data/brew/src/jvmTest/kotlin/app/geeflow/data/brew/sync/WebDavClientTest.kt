@@ -3,6 +3,7 @@ package app.geeflow.data.brew.sync
 import app.geeflow.data.brew.model.BrewProfile
 import app.geeflow.data.brew.model.Condition
 import app.geeflow.data.brew.model.ProfileStep
+import app.geeflow.data.brew.transfer.ProfileJsonCodec
 import app.geeflow.data.user.model.WebDavSettings
 import com.sun.net.httpserver.HttpServer
 import io.ktor.client.HttpClient
@@ -35,6 +36,53 @@ class WebDavClientTest {
     )
     private val local = ProfileRevision("id", 1, "a", shot)
     private val snapshot = ProfileSnapshot("phone", listOf(local))
+
+    @Test
+    fun `when two machines pin one profile then both identities survive WebDAV and unpin independently`() {
+        val first = LocalProfilePin(4L, "first", 1)
+        val second = LocalProfilePin(4L, "second", 2)
+        val remote = ProfileCollection(emptyList(), emptyMap())
+
+        val both = snapshot.merge(remote, setOf(first, second))
+        val decoded = ProfileCollectionCodec.decode(ProfileCollectionCodec.encode(both), 7)
+        val remaining = snapshot.merge(decoded, setOf(second))
+
+        assertEquals(setOf("first", "second"), decoded.pins.keys)
+        assertEquals(mapOf("second" to ProfilePin("id", 2, "phone")), remaining.pins)
+    }
+
+    @Test
+    fun `when two clients bind different profiles to the same machine then the latest hardware write wins`() {
+        val other = local.copy(syncId = "other", profile = shot.copy(id = 5, name = "Other"))
+        val phone = snapshot.copy(entries = listOf(local, other))
+        val tablet = phone.copy(clientId = "tablet")
+        val first = setOf(LocalProfilePin(4L, "machine", 10))
+        val second = setOf(LocalProfilePin(5L, "machine", 20))
+
+        val initial = phone.merge(ProfileCollection(emptyList(), emptyMap()), first)
+        val changed = tablet.merge(initial, second)
+        val repeated = phone.merge(changed, first)
+
+        assertEquals(mapOf("machine" to ProfilePin("other", 20, "tablet")), changed.pins)
+        assertEquals(changed.pins, repeated.pins)
+    }
+
+    @Test
+    fun `when an older client pins a profile then the pin is protected without guessing its machine`() {
+        val profile = ProfileJsonCodec.encode(shot)
+        val old = """
+            {
+                "version": 2,
+                "profiles": [{"id":"id","modifiedAt":1,"revision":"a","profile":$profile}],
+                "pins": {"tablet":["id"]},
+                "order": {}
+            }
+        """.trimIndent()
+
+        val decoded = ProfileCollectionCodec.decode(old.encodeToByteArray(), 7)
+
+        assertEquals(ProfilePin("id", 0, "tablet"), decoded.pins.values.single())
+    }
 
     @Test
     fun `when upgrading an old collection then order survives the new format`() {
@@ -140,7 +188,7 @@ class WebDavClientTest {
 
     @Test
     fun `when another device pins the profile then metadata changes but its program is protected`() {
-        val remote = ProfileCollection(listOf(local), mapOf("tablet" to setOf("id")))
+        val remote = ProfileCollection(listOf(local), mapOf("machine" to ProfilePin("id", 1, "tablet")))
         val edited = shot.copy(description = "Changed", finishCondition = Condition.Weight(45f))
         val next = local.copy(modifiedAt = 2, revision = "b", profile = edited)
 
@@ -148,21 +196,22 @@ class WebDavClientTest {
         val deleted = snapshot.copy(entries = listOf(next.copy(profile = null))).merge(remote, emptySet())
 
         assertEquals(shot.copy(description = "Changed"), result.entries.single().profile)
-        assertEquals(shot, deleted.entries.single().profile)
+        assertNull(deleted.entries.single().profile)
+        assertTrue(deleted.pins.isEmpty())
         assertEquals(remote.pins, result.pins)
     }
 
     @Test
-    fun `when stale devices return then deletions persist unless the profile is pinned`() {
+    fun `when a stale machine returns with a pin then the deletion wins and clears the pin`() {
         val deletion = local.copy(modifiedAt = 2, revision = "b", profile = null)
         val remote = ProfileCollection(listOf(deletion), emptyMap())
 
         val normal = snapshot.merge(remote, emptySet())
-        val pinned = snapshot.merge(remote, setOf(4L))
+        val pinned = snapshot.merge(remote, setOf(LocalProfilePin(4L, "machine", 1)))
 
         assertNull(normal.entries.single().profile)
-        assertEquals(shot, pinned.entries.single().profile)
-        assertTrue("id" in pinned.pins.getValue("phone"))
+        assertNull(pinned.entries.single().profile)
+        assertTrue(pinned.pins.isEmpty())
     }
 
     @Test

@@ -10,7 +10,8 @@ CREATE TABLE devices (
   version TEXT NOT NULL DEFAULT '',
   boundProfileId INTEGER DEFAULT NULL,
   modelId TEXT,
-  modelSource TEXT
+  modelSource TEXT,
+  boundAt INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX devices_ble_mac_idx ON devices(bleMacAddress);
@@ -47,10 +48,13 @@ setLastUsed:
 UPDATE devices SET isLastUsed = 1 WHERE id = ?;
 
 bindProfile:
-UPDATE devices SET boundProfileId = ? WHERE id = ?;
+UPDATE devices SET boundProfileId = ?, boundAt = ? WHERE id = ?;
 
-unbindProfile:
-UPDATE devices SET boundProfileId = NULL WHERE id = ?;
+clearProfileBinding:
+UPDATE devices SET boundProfileId = NULL, boundAt = 0 WHERE boundProfileId = ?;
+
+applySyncedBinding:
+UPDATE devices SET boundProfileId = ?, boundAt = ? WHERE id = ? AND boundAt = ?;
 
 deleteById:
 DELETE FROM devices WHERE id = ?;

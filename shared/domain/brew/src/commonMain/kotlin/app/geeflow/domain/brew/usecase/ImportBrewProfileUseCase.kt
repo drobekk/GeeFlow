@@ -24,28 +24,21 @@ class ImportBrewProfileUseCase(
     }
 
     @Suppress("InjectDispatcher")
-    suspend fun prepare(bytes: ByteArray, expectedUserId: Long): PreparedProfileImport = withContext(Dispatchers.Default) {
+    suspend fun importFile(bytes: ByteArray, expectedUserId: Long): ProfileImportResult = withContext(Dispatchers.Default) {
         val profiles = ProfileArchive.decode(bytes, expectedUserId)
-        check(getSelectedUser().first()?.id == expectedUserId)
-        PreparedProfileImport(expectedUserId, profiles, ProfileArchive.isArchive(bytes))
+        val names = append(profiles, expectedUserId, skipDuplicates = ProfileArchive.isArchive(bytes))
+        ProfileImportResult(added = names.size, skipped = profiles.size - names.size)
     }
 
-    @Suppress("InjectDispatcher")
-    suspend fun add(batch: PreparedProfileImport): Int = withContext(Dispatchers.Default) {
-        append(batch.profiles, batch.userId).size
-    }
-
-    private suspend fun append(profiles: List<BrewProfile>, userId: Long): List<String> {
+    private suspend fun append(
+        profiles: List<BrewProfile>,
+        userId: Long,
+        skipDuplicates: Boolean = false,
+    ): List<String> {
         val syncEnabled = settings.webDavSettings(userId).first() != null
         check(getSelectedUser().first()?.id == userId)
-        return repository.appendProfiles(userId, profiles, checkSyncSize = syncEnabled)
+        return repository.appendProfiles(userId, profiles, checkSyncSize = syncEnabled, skipDuplicates = skipDuplicates)
     }
 }
 
-class PreparedProfileImport internal constructor(
-    internal val userId: Long,
-    internal val profiles: List<BrewProfile>,
-    val isArchive: Boolean,
-) {
-    val count: Int get() = profiles.size
-}
+data class ProfileImportResult(val added: Int, val skipped: Int)

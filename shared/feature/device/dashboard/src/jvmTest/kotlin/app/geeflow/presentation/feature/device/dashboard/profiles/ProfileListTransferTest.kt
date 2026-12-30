@@ -27,12 +27,16 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import app.geeflow.domain.brew.SyncResult
+import app.geeflow.domain.brew.usecase.ProfileBinding
 import app.geeflow.presentation.feature.device.dashboard.main.getMockProfileListViewState
+import geeflow.shared.core.ui.generated.resources.common_delete
 import geeflow.shared.core.ui.generated.resources.dav_error
 import geeflow.shared.core.ui.generated.resources.dav_refresh
 import geeflow.shared.core.ui.generated.resources.dav_success
 import geeflow.shared.feature.device.dashboard.generated.resources.Res
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_delete_pinned
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_add_profile
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_delete
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_import_hint
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_search
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_share
@@ -251,6 +255,34 @@ class ProfileListTransferTest {
 
         assertEquals(listOf<ProfileListEvent>(ProfileListEvent.ShareProfileClicked(profile.id)), events)
     }
+
+    @Test
+    fun `when deleting a pinned profile then confirmation names the machine and explains that its program stays`() =
+        runDesktopComposeUiTest {
+            val events = mutableListOf<ProfileListEvent>()
+            val profile = sampleProfiles().first().copy(binding = ProfileBinding.Selected, machineNames = listOf("WDG Data"))
+            val state = mutableStateOf(ProfileListViewState(profiles = listOf(profile)))
+            val delete = getString(Res.string.profile_list_delete)
+            val warning = getString(Res.string.profile_delete_pinned)
+            val confirm = getString(CoreRes.string.common_delete)
+            setContent { MaterialTheme { ProfileList(state.value, { events.add(it) }) } }
+            waitForIdle()
+            events.clear()
+
+            onNodeWithText(profile.name).performTouchInput { swipeLeft() }
+            waitForIdle()
+            onNodeWithContentDescription(delete).assertIsEnabled().performClick()
+            waitForIdle()
+
+            assertEquals(listOf<ProfileListEvent>(ProfileListEvent.Removal.Request(profile.id)), events)
+            state.value = state.value.copy(pendingRemovalId = profile.id)
+            onNodeWithText("WDG Data").assertIsDisplayed()
+            onNodeWithText(warning).assertIsDisplayed()
+            onNodeWithText(confirm).performClick()
+            waitForIdle()
+
+            assertEquals<ProfileListEvent>(ProfileListEvent.Removal.Confirm, events.last())
+        }
 
     private fun sampleProfiles(): List<ProfileListViewState.Profile> {
         val profile = getMockProfileListViewState().profiles.first()

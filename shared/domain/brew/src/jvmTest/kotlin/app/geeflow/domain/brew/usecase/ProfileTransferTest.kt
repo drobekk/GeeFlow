@@ -22,7 +22,6 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -73,7 +72,7 @@ class ProfileTransferTest {
 
         assertTrue(changed.isFailure)
         assertTrue(invalid.isFailure)
-        verify(exactly = 0) { profiles.appendProfiles(any(), any(), any()) }
+        verify(exactly = 0) { profiles.appendProfiles(any(), any(), any(), any()) }
     }
 
     @Test
@@ -123,15 +122,15 @@ class ProfileTransferTest {
     }
 
     @Test
-    fun `when importing duplicate names then all copies are appended in one batch`() = runTest {
-        every { profiles.appendProfiles(7, any()) } returns listOf("Shot 2 (2)", "Shot 2 (3)")
+    fun `when importing a ZIP then one merge reports added and skipped profiles`() = runTest {
+        every { profiles.appendProfiles(7, any(), skipDuplicates = true) } returns listOf("Shot 2 (2)")
         val json = ProfileJsonCodec.encode(profile)
         val archive = zip("first.json" to json, "second.json" to json)
 
-        val count = importProfile.add(importProfile.prepare(archive, 7))
+        val result = importProfile.importFile(archive, 7)
 
-        assertEquals(2, count)
-        verify(exactly = 1) { profiles.appendProfiles(7, match { it.size == 2 }) }
+        assertEquals(ProfileImportResult(1, 1), result)
+        verify(exactly = 1) { profiles.appendProfiles(7, match { it.size == 2 }, skipDuplicates = true) }
     }
 
     @Test
@@ -139,7 +138,7 @@ class ProfileTransferTest {
         every { profiles.appendProfiles(7, any()) } returns listOf(profile.name)
         val json = ProfileJsonCodec.encode(profile).encodeToByteArray()
 
-        val count = importProfile.add(importProfile.prepare(json, 7))
+        val count = importProfile.importFile(json, 7).added
 
         assertEquals(1, count)
         verify { profiles.appendProfiles(7, match { it.single().name == profile.name }) }
@@ -158,12 +157,12 @@ class ProfileTransferTest {
             zip("huge.json" to " ".repeat(ProfileJsonCodec.MAX_FILE_BYTES + 1)),
         )
 
-        val errors = invalid.map { runCatching { importProfile.prepare(it, 7) } }
-        val version = runCatching { importProfile.prepare(newer, 7) }.exceptionOrNull()
+        val errors = invalid.map { runCatching { importProfile.importFile(it, 7) } }
+        val version = runCatching { importProfile.importFile(newer, 7) }.exceptionOrNull()
 
         assertTrue(errors.all { it.exceptionOrNull() is IllegalArgumentException })
         assertIs<NewerProfileVersionException>(version)
-        verify(exactly = 0) { profiles.appendProfiles(any(), any(), any()) }
+        verify(exactly = 0) { profiles.appendProfiles(any(), any(), any(), any()) }
     }
 
     @Test
@@ -183,26 +182,22 @@ class ProfileTransferTest {
         val json = ProfileJsonCodec.encode(profile)
 
         importProfile(json, 7)
-        importProfile.add(importProfile.prepare(json.encodeToByteArray(), 7))
+        importProfile.importFile(json.encodeToByteArray(), 7)
 
         verify(exactly = 2) { profiles.appendProfiles(7, any(), checkSyncSize = true) }
     }
 
     @Test
-    fun `when preparing a single entry ZIP then it still requires a choice and never saves on account change`() = runTest {
+    fun `when the account changes before ZIP import then no profiles are saved`() = runTest {
         val json = ProfileJsonCodec.encode(profile)
         val archive = zip("one.json" to json)
 
-        val batch = importProfile.prepare(archive, 7)
-        val single = importProfile.prepare(json.encodeToByteArray(), 7)
         selected.value = User(id = 8, name = "Other")
-        val changed = runCatching { importProfile.add(batch) }
 
-        assertTrue(batch.isArchive)
-        assertEquals(1, batch.count)
-        assertFalse(single.isArchive)
+        val changed = runCatching { importProfile.importFile(archive, 7) }
+
         assertTrue(changed.isFailure)
-        verify(exactly = 0) { profiles.appendProfiles(any(), any(), any()) }
+        verify(exactly = 0) { profiles.appendProfiles(any(), any(), any(), any()) }
     }
 
     private fun zip(vararg files: Pair<String, String>): ByteArray {

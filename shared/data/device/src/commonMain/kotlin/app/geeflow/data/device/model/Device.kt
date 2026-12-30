@@ -12,6 +12,7 @@ data class Device(
     val model: String = "",
     val version: String = "",
     val boundProfileId: Long? = null,
+    val boundAt: Long = 0,
     val modelId: String? = null,
     val modelSource: String? = null,
 )

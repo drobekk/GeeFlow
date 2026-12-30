@@ -16,8 +16,12 @@ data class BrewProfile(
     val program: BrewProgram,
     val position: Int = 0,
     val coffee: CoffeeMetadata = CoffeeMetadata(),
-    @Transient val pinnedRemotely: Boolean = false,
+    @Transient val remoteMachineIds: Set<String> = emptySet(),
 ) {
+    val pinnedRemotely: Boolean get() = remoteMachineIds.isNotEmpty()
+
+    fun isPinnedRemotelyTo(machineId: String?): Boolean = machineId != null && machineId in remoteMachineIds
+
     /** Convenience view for simple phase presentation and native adapters. */
     val steps: List<ProfileStep> get() = (program as? BrewProgram.Phases)?.phases.orEmpty().map { phase ->
         val seconds = (phase.plannedDurationMillis() / 1000).toInt()

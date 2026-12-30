@@ -32,6 +32,8 @@
 
     <!-- Profile List -->
     <string name="profile_list_search">搜索</string>
+    <string name="profile_delete_pinned">此配置已固定。删除后，咖啡机中的程序保持不变。</string>
+    <string name="profile_delete_confirm">此操作无法撤销。如果使用 WebDAV，其他设备上的此配置也会被删除。</string>
     <string name="profile_list_delete">删除萃取方案</string>
     <string name="profile_list_duplicate">复制萃取方案</string>
     <string name="profile_list_duplicate_name">%1$s（副本）</string>
@@ -97,7 +99,7 @@
     <string name="profile_details_roast_dark">深烘焙</string>
     <string name="profile_details_rating_description">这款咖啡的味道如何？</string>
     <string name="profile_editor_test">测试</string>
-    <string name="profile_editor_bound_requires_connection">此萃取方案已绑定到咖啡机。请连接咖啡机以保存更改。</string>
+    <string name="profile_editor_bound_requires_connection">请先连接固定了此配置的咖啡机，再编辑配置。</string>
     <string name="profile_editor_add_step">添加步骤</string>
     <string name="profile_editor_remove_step">移除步骤</string>
     <string name="profile_editor_end_step">结束条件</string>
@@ -207,5 +209,5 @@
     <string name="profile_editor_grinding_speed">研磨转速</string>
     <string name="profile_editor_single_dose_set_grinder">设置磨豆机</string>
     <string name="profile_list_grinder_settings_sent">磨豆机设置已发送</string>
-    <string name="profile_remote_pin">已在另一台设备上固定。请先在该设备上取消固定再修改程序。</string>
+    <string name="profile_remote_pin">此配置已固定，只能编辑详细信息。如需更改程序，请复制该配置或固定其他配置。</string>
 </resources>

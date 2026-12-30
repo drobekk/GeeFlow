@@ -4,9 +4,15 @@ CREATE TABLE profile_sync (
   localId INTEGER UNIQUE,
   modifiedAt INTEGER NOT NULL,
   revision TEXT NOT NULL,
-  remotePin INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (userId, syncId),
   FOREIGN KEY(userId) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE profile_machine_pins (
+  userId INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  machineId TEXT NOT NULL,
+  syncId TEXT NOT NULL,
+  PRIMARY KEY (userId, machineId)
 );
 
 CREATE TABLE profile_sync_clients (
@@ -31,11 +37,23 @@ UPDATE profile_sync_clients SET orderTime = ?, orderRevision = ? WHERE userId = 
 setPosition:
 UPDATE brew_profiles SET position = ? WHERE id = ? AND userId = ?;
 
-setPin:
-UPDATE profile_sync SET remotePin = ? WHERE userId = ? AND syncId = ?;
+clearMachinePin:
+DELETE FROM profile_machine_pins WHERE machineId = ?;
+
+clearProfilePins:
+DELETE FROM profile_machine_pins WHERE userId = ? AND syncId = ?;
+
+clearPins:
+DELETE FROM profile_machine_pins WHERE userId = ?;
+
+savePin:
+INSERT INTO profile_machine_pins(userId, machineId, syncId) VALUES (?, ?, ?);
 
 pinned:
-SELECT localId FROM profile_sync WHERE remotePin = 1 AND localId IS NOT NULL;
+SELECT s.localId, p.machineId
+FROM profile_machine_pins p
+JOIN profile_sync s ON s.userId = p.userId AND s.syncId = p.syncId
+WHERE s.localId IS NOT NULL;
 
 records:
 SELECT syncId, localId, modifiedAt, revision FROM profile_sync WHERE userId = ?;

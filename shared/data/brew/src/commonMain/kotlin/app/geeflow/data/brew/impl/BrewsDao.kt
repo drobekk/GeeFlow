@@ -10,7 +10,10 @@ import app.geeflow.data.brew.model.SingleDoseSettings
 import org.koin.core.annotation.Singleton
 
 @Singleton
-class BrewsDao(database: AppDatabase) {
+class BrewsDao(
+    database: AppDatabase,
+    private val bindings: ProfileBindingCleaner,
+) {
     private val dbQuery = database.brewProfileQueries
 
     fun getAllBrewProfiles() = dbQuery.selectAll(::mapToBrewProfile).executeAsList()
@@ -67,6 +70,7 @@ class BrewsDao(database: AppDatabase) {
     }
 
     fun deleteBrewProfile(id: Long) {
+        bindings.clear(id)
         dbQuery.deleteById(id)
     }
 

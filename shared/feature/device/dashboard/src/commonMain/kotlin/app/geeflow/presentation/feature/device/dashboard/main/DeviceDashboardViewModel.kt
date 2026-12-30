@@ -17,8 +17,10 @@ import app.geeflow.data.device.model.DeviceState.ConnectionStatus
 import app.geeflow.data.device.model.isDemo
 import app.geeflow.data.user.model.ChartType
 import app.geeflow.domain.brew.usecase.GetBrewProfileUseCase
+import app.geeflow.domain.brew.usecase.GetProfileEditAccessUseCase
 import app.geeflow.domain.brew.usecase.ObserveBrewDataUseCase
 import app.geeflow.domain.brew.usecase.ObserveDeviceProfileUseCase
+import app.geeflow.domain.brew.usecase.ProfileEditAccess
 import app.geeflow.domain.brew.usecase.SaveBrewToHistoryUseCase
 import app.geeflow.domain.device.usecase.ConnectDeviceUseCase
 import app.geeflow.domain.device.usecase.DisconnectDeviceUseCase
@@ -83,6 +85,7 @@ import co.touchlab.kermit.Logger
 import geeflow.shared.feature.device.dashboard.generated.resources.Res
 import geeflow.shared.feature.device.dashboard.generated.resources.device_dashboard_steam_boiler_off
 import geeflow.shared.feature.device.dashboard.generated.resources.device_dashboard_steam_boiler_on
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_bound_requires_connection
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.getString
@@ -110,6 +113,7 @@ internal class DeviceDashboardViewModel(
     private val observeDeviceProfile: ObserveDeviceProfileUseCase,
     private val getVisibleCharts: GetVisibleChartsUseCase,
     private val toggleChartVisibility: ToggleChartVisibilityUseCase,
+    private val editAccess: GetProfileEditAccessUseCase,
     private val getBrewProfileUseCase: GetBrewProfileUseCase,
     private val getSelectedUser: GetSelectedUserUseCase,
     private val saveBrewToHistory: SaveBrewToHistoryUseCase,
@@ -165,8 +169,15 @@ internal class DeviceDashboardViewModel(
             navigate(To(QuickMaintenance(args.deviceId, event.type)))
         }
 
-        is ProfileDetailsClicked -> viewState.value.brew.profileId?.let {
-            navigateTo(EditSavedProfileDetails(it))
+        is ProfileDetailsClicked -> launchCatching(::onError) {
+            val id = viewState.value.brew.profileId ?: return@launchCatching
+            val access = editAccess(args.deviceId, id)
+            if (access == ProfileEditAccess.ConnectionRequired) {
+                val message = getString(Res.string.profile_editor_bound_requires_connection)
+                emitEvent(DeviceDashboardViewModelEvent.ShowSnackbar(message))
+            } else {
+                navigateTo(EditSavedProfileDetails(id, args.deviceId, programLocked = access == ProfileEditAccess.DetailsOnly))
+            }
         }
         is DialogDismissed -> modify { copy(dialog = null) }
         is OpenSystemSettingsClicked -> permissionsController.openAppSettings()

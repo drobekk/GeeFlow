@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.koin.core.annotation.Singleton
+import kotlin.time.Clock
 
 @Singleton
 class DeviceRepositoryImpl(
@@ -18,14 +19,11 @@ class DeviceRepositoryImpl(
     override val devices: StateFlow<List<Device>> = _devices.asStateFlow()
 
     init {
+        devicesDao.observeDevices(::refresh)
         refresh()
     }
 
-    override fun addDevice(device: Device): Long {
-        val id = devicesDao.insertDevice(device)
-        refresh()
-        return id
-    }
+    override fun addDevice(device: Device): Long = devicesDao.insertDevice(device)
 
     override fun getDeviceById(id: Long): Device? = devicesDao.getDeviceById(id)
 
@@ -33,42 +31,35 @@ class DeviceRepositoryImpl(
 
     override fun updateModel(id: Long, model: SupportedDevice) {
         devicesDao.updateModel(id, model)
-        refresh()
     }
 
     override fun renameDevice(id: Long, name: String) {
         devicesDao.updateName(id, name)
-        refresh()
     }
 
     override fun removeDeviceById(id: Long) {
         devicesDao.deleteDevice(id)
-        refresh()
     }
 
     override fun setLastUsedDevice(id: Long) {
         devicesDao.updateLastUsed(id)
-        refresh()
     }
 
     override fun updateConnection(id: Long, connection: DeviceConnection) {
         devicesDao.updateConnection(id, connection)
-        refresh()
     }
 
     override fun bindProfile(deviceId: Long, profileId: Long) {
-        devicesDao.bindProfile(deviceId, profileId)
-        refresh()
+        val previous = devicesDao.getDeviceById(deviceId)?.boundAt ?: 0L
+        devicesDao.bindProfile(deviceId, profileId, maxOf(Clock.System.now().toEpochMilliseconds(), previous + 1))
     }
 
-    override fun unbindProfile(deviceId: Long) {
-        devicesDao.unbindProfile(deviceId)
-        refresh()
+    override fun applySyncedBinding(device: Device, profileId: Long, pinnedAt: Long) {
+        devicesDao.applySyncedBinding(device, profileId, pinnedAt)
     }
 
     override fun clearAll() {
         devicesDao.clearAll()
-        refresh()
     }
 
     private fun refresh() {

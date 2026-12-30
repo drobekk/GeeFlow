@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Höyryboileri päällä</string>
     <string name="device_dashboard_steam_boiler_off">Höyryboileri pois päältä</string>
     <string name="profile_list_search">Hae</string>
+    <string name="profile_delete_pinned">Profiili on kiinnitetty. Sen poistaminen ei muuta kahvikoneen ohjelmaa.</string>
+    <string name="profile_delete_confirm">Poistoa ei voi kumota. Jos käytät WebDAVia, profiili poistetaan myös muista laitteista.</string>
     <string name="profile_list_delete">Poista profiili</string>
     <string name="profile_list_duplicate">Monista profiili</string>
     <string name="profile_list_duplicate_name">%1$s (kopio)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Tumma</string>
     <string name="profile_details_rating_description">Miltä tämä kahvi maistui?</string>
     <string name="profile_editor_test">Testaa</string>
-    <string name="profile_editor_bound_requires_connection">Profiili liitetty keittimeen. Yhdistä tallentaaksesi.</string>
+    <string name="profile_editor_bound_requires_connection">Muokkaa profiilia yhdistämällä kahvikoneeseen, johon profiili on kiinnitetty.</string>
     <string name="profile_editor_add_step">Lisää vaihe</string>
     <string name="profile_editor_remove_step">Poista vaihe</string>
     <string name="profile_editor_end_step">Lopetusehto</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Jauhatusnopeus</string>
     <string name="profile_editor_single_dose_set_grinder">Säädä mylly</string>
     <string name="profile_list_grinder_settings_sent">Myllyn asetukset lähetetty</string>
-    <string name="profile_remote_pin">Kiinnitetty toisella laitteella. Irrota profiili siellä muuttaaksesi ohjelmaa.</string>
+    <string name="profile_remote_pin">Profiili on kiinnitetty. Voit muokata vain sen tietoja. Muuta ohjelmaa kopioimalla profiili tai kiinnittämällä toinen profiili.</string>
 </resources>

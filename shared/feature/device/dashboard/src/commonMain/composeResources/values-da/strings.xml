@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Dampkedel tændt</string>
     <string name="device_dashboard_steam_boiler_off">Dampkedel slukket</string>
     <string name="profile_list_search">Søg</string>
+    <string name="profile_delete_pinned">Profilen er fastgjort. Sletning ændrer ikke programmet på maskinen.</string>
+    <string name="profile_delete_confirm">Sletningen kan ikke fortrydes. Med WebDAV slettes profilen også på andre enheder.</string>
     <string name="profile_list_delete">Slet profil</string>
     <string name="profile_list_duplicate">Dupliker profil</string>
     <string name="profile_list_duplicate_name">%1$s (kopi)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Mørk</string>
     <string name="profile_details_rating_description">Hvordan smagte kaffen?</string>
     <string name="profile_editor_test">Test</string>
-    <string name="profile_editor_bound_requires_connection">Profil bundet til maskinen. Forbind for at gemme.</string>
+    <string name="profile_editor_bound_requires_connection">Opret forbindelse til den maskine, profilen er fastgjort til, for at redigere den.</string>
     <string name="profile_editor_add_step">Tilføj trin</string>
     <string name="profile_editor_remove_step">Fjern trin</string>
     <string name="profile_editor_end_step">Slutbetingelse</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Kværnhastighed</string>
     <string name="profile_editor_single_dose_set_grinder">Indstil kværn</string>
     <string name="profile_list_grinder_settings_sent">Kværnindstillinger sendt</string>
-    <string name="profile_remote_pin">Fastgjort på en anden enhed. Frigør profilen der for at ændre programmet.</string>
+    <string name="profile_remote_pin">Profilen er fastgjort. Du kan kun redigere detaljerne. Kopiér profilen eller fastgør en anden for at ændre programmet.</string>
 </resources>

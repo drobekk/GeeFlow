@@ -23,7 +23,7 @@ class ProfileBatchStore(
     fun seedIfEmpty(userId: Long): Boolean = queries.transactionWithResult {
         // A collection containing deletion records was intentionally emptied.
         if (sync.snapshot(userId).entries.isNotEmpty()) return@transactionWithResult false
-        insertDefaults(userId, emptyList())
+        insertDefaults(userId)
         true
     }
 
@@ -31,43 +31,33 @@ class ProfileBatchStore(
         userId: Long,
         profiles: List<BrewProfile>,
         checkSyncSize: Boolean,
+        skipDuplicates: Boolean,
     ): List<String> = queries.transactionWithResult {
         require(profiles.isNotEmpty())
-        insertCopies(userId, profiles, checkSyncSize)
+        insertCopies(userId, profiles, checkSyncSize, skipDuplicates)
     }
 
-    fun reset(userId: Long, boundIds: Set<Long>, action: ProfileReset): Int = queries.transactionWithResult {
-        val pinned = boundIds + sync.pinnedIds()
-        val retained = mutableListOf<BrewProfile>()
+    fun reset(userId: Long, action: ProfileReset): Int = queries.transactionWithResult {
+        val entries = sync.snapshot(userId).entries
+        queries.clearPins(userId)
         var removed = 0
-
-        for (entry in sync.snapshot(userId).entries) {
+        for (entry in entries) {
             val profile = entry.profile ?: continue
-            if (profile.id in pinned) {
-                val position = retained.size
-                queries.setPosition(position.toLong(), profile.id, userId)
-                retained += profile.copy(position = position)
-            } else {
-                dao.deleteBrewProfile(profile.id)
-                queries.saveRecord(userId, entry.syncId, null, nextTimestamp(entry.modifiedAt), uuid())
-                removed++
-            }
+            dao.deleteBrewProfile(profile.id)
+            queries.saveRecord(userId, entry.syncId, null, nextTimestamp(entry.modifiedAt), uuid())
+            removed++
         }
 
         when (action) {
             ProfileReset.DeleteAll -> removed
-            ProfileReset.RestoreDefaults -> insertDefaults(userId, retained)
-            is ProfileReset.Replace -> {
-                val incoming = action.profiles.withoutPinnedCopies(retained)
-                insertCopies(userId, incoming, action.checkSyncSize).size
-            }
+            ProfileReset.RestoreDefaults -> insertDefaults(userId)
         }
     }
 
-    private fun insertDefaults(userId: Long, retained: List<BrewProfile>): Int {
-        val profiles = defaults.getDefaultProfiles(userId).withoutPinnedCopies(retained)
+    private fun insertDefaults(userId: Long): Int {
+        val profiles = defaults.getDefaultProfiles(userId)
         profiles.forEachIndexed { index, profile ->
-            dao.insertBrewProfile(profile.copy(position = retained.size + index))
+            dao.insertBrewProfile(profile.copy(position = index))
         }
         sync.snapshot(userId)
         return profiles.size
@@ -77,9 +67,12 @@ class ProfileBatchStore(
         userId: Long,
         profiles: List<BrewProfile>,
         checkSyncSize: Boolean,
+        skipDuplicates: Boolean,
     ): List<String> {
         val current = sync.snapshot(userId)
-        val copies = profiles.appendedTo(current.entries.mapNotNull { it.profile })
+        val copies = profiles.appendedTo(current.entries.mapNotNull { it.profile }, skipDuplicates)
+        if (copies.isEmpty()) return emptyList()
+
         val additions = copies.map { profile ->
             require(profile.id == BrewProfile.NEW_ID && profile.userId == userId)
             ProfileRevision(uuid(), nextTimestamp(0), uuid(), profile)
@@ -98,6 +91,3 @@ class ProfileBatchStore(
         return copies.map { it.name }
     }
 }
-
-private fun List<BrewProfile>.withoutPinnedCopies(pinned: List<BrewProfile>): List<BrewProfile> =
-    filterNot { profile -> pinned.any { it.name == profile.name && ProfileJsonCodec.sameContent(it, profile) } }

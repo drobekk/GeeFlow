@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Parní bojler zapnut</string>
     <string name="device_dashboard_steam_boiler_off">Parní bojler vypnut</string>
     <string name="profile_list_search">Hledat</string>
+    <string name="profile_delete_pinned">Tento profil je připnutý. Smazání nezmění program v kávovaru.</string>
+    <string name="profile_delete_confirm">Smazání nelze vrátit zpět. Pokud používáte WebDAV, profil se smaže i z dalších zařízení.</string>
     <string name="profile_list_delete">Smazat profil</string>
     <string name="profile_list_duplicate">Duplikovat profil</string>
     <string name="profile_list_duplicate_name">%1$s (kopie)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Tmavé</string>
     <string name="profile_details_rating_description">Jak vám tato káva chutnala?</string>
     <string name="profile_editor_test">Test</string>
-    <string name="profile_editor_bound_requires_connection">Profil je přiřazen kávovaru. Pro uložení jej připojte.</string>
+    <string name="profile_editor_bound_requires_connection">Chcete-li upravit tento profil, připojte se ke kávovaru, ke kterému je připnutý.</string>
     <string name="profile_editor_add_step">Přidat krok</string>
     <string name="profile_editor_remove_step">Odebrat krok</string>
     <string name="profile_editor_end_step">Podmínka ukončení</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Rychlost mletí</string>
     <string name="profile_editor_single_dose_set_grinder">Nastavit mlýnek</string>
     <string name="profile_list_grinder_settings_sent">Nastavení mlýnku odesláno</string>
-    <string name="profile_remote_pin">Připnuto na jiném zařízení. Pro změnu programu tam profil odepněte.</string>
+    <string name="profile_remote_pin">Profil je připnutý. Můžete upravit jen jeho údaje. Chcete-li změnit program, vytvořte kopii profilu nebo připněte jiný.</string>
 </resources>

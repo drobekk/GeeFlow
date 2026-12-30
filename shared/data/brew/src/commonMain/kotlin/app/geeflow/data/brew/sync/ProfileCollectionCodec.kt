@@ -9,13 +9,16 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 internal object ProfileCollectionCodec {
     const val MAX_BYTES = ProfileLimits.COLLECTION_BYTES
-    private const val VERSION = 2
+    private const val MACHINE_PIN_VERSION = 3
+    private const val VERSION = MACHINE_PIN_VERSION
+    private const val ORDER_VERSION = 2
     private const val MAX_RECORDS = 10000
     private const val MAX_ID_LENGTH = 100
 
@@ -43,7 +46,7 @@ internal object ProfileCollectionCodec {
         val file = CollectionFile(
             version = VERSION,
             profiles = records,
-            pins = collection.pins,
+            pins = Json.encodeToJsonElement(collection.pins).jsonObject,
             order = collection.order,
         )
         val bytes = Json.encodeToString(file).encodeToByteArray()
@@ -68,13 +71,15 @@ internal object ProfileCollectionCodec {
             .filter { it.profile != null }
             .mapTo(mutableSetOf()) { it.syncId }
 
-        require(file.pins.values.all { liveIds.containsAll(it) })
+        val pins = file.decodePins()
+        require(pins.size <= MAX_RECORDS)
+        require(pins.all { (machine, pin) -> machine.length in 1..MAX_ID_LENGTH && pin.isValid(liveIds) })
         require(file.order.modifiedAt in 0 until Long.MAX_VALUE)
         require(file.order.revision.length <= MAX_ID_LENGTH)
 
         return ProfileCollection(
             entries = entries,
-            pins = file.pins,
+            pins = pins,
             order = file.order,
         )
     }
@@ -86,7 +91,21 @@ internal object ProfileCollectionCodec {
         if (version.int > VERSION) throw NewerProfileVersionException()
 
         require(version.int in 1..VERSION)
-        if (version.int == VERSION) require("order" in root)
+        if (version.int >= ORDER_VERSION) require("order" in root)
+    }
+
+    private fun ProfilePin.isValid(liveIds: Set<String>): Boolean =
+        syncId in liveIds && pinnedAt in 0 until Long.MAX_VALUE && clientId.length in 1..MAX_ID_LENGTH
+
+    private fun CollectionFile.decodePins(): Map<String, ProfilePin> {
+        if (version >= MACHINE_PIN_VERSION) return Json.decodeFromJsonElement(pins)
+
+        val legacy = Json.decodeFromJsonElement<Map<String, Set<String>>>(pins)
+        return buildMap {
+            legacy.forEach { (client, ids) ->
+                ids.forEachIndexed { index, id -> put("legacy:$client:$index", ProfilePin(id, 0, client)) }
+            }
+        }
     }
 
     private fun Record.toRevision(userId: Long): ProfileRevision {
@@ -107,7 +126,7 @@ internal object ProfileCollectionCodec {
     private data class CollectionFile(
         val version: Int,
         val profiles: List<Record>,
-        val pins: Map<String, Set<String>>,
+        val pins: JsonObject,
         @EncodeDefault val order: ProfileOrder = ProfileOrder(),
     )
 

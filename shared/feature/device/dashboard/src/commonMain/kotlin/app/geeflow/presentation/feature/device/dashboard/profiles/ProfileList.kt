@@ -77,6 +77,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.geeflow.domain.brew.usecase.ProfileBinding
 import app.geeflow.presentation.feature.device.dashboard.main.getMockProfileListViewState
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListViewState.HistoryBrew
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListViewState.Profile
@@ -117,6 +118,14 @@ internal fun ProfileList(
     onEvent: (ProfileListEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    viewState.profiles.find { it.id == viewState.pendingRemovalId && it.canDelete }?.let { profile ->
+        DeleteProfileDialog(
+            profile = profile,
+            onConfirm = { onEvent(ProfileListEvent.Removal.Confirm) },
+            onDismiss = { onEvent(ProfileListEvent.Removal.Dismiss) },
+        )
+    }
+
     ProfileListContent(
         viewState = viewState,
         onEvent = onEvent,
@@ -234,7 +243,7 @@ private fun ProfilesColumn(
             items(filteredProfiles, key = { it.id }) { profile ->
                 ReorderableItem(
                     state = reorderableState,
-                    enabled = !profile.bound,
+                    enabled = !profile.binding.onSelectedMachine,
                     key = profile.id,
                 ) { isDragging ->
                     ProfileItem(
@@ -247,7 +256,7 @@ private fun ProfilesColumn(
                             .animateItem()
                             .background(MaterialTheme.colorScheme.surfaceContainer)
                             .longPressDraggableHandle(
-                                enabled = !profile.bound,
+                                enabled = !profile.binding.onSelectedMachine,
                                 onDragStarted = { haptic.performHapticFeedback(LongPress) },
                             ),
                     )
@@ -595,8 +604,8 @@ private fun ProfileItemRevealContent(
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         IconButton(
-            onClick = { onEvent(ProfileListEvent.RemoveProfileClicked(profile.id)) },
-            enabled = !profile.bound && !profile.pinnedRemotely,
+            onClick = { onEvent(ProfileListEvent.Removal.Request(profile.id)) },
+            enabled = profile.canDelete,
             colors = IconButtonDefaults.iconButtonColors(
                 contentColor = MaterialTheme.colorScheme.error,
             ),
@@ -638,7 +647,7 @@ private fun ProfileItemRevealContent(
         }
         IconButton(
             onClick = { onEvent(ProfileListEvent.BindProfileClicked(profile.id)) },
-            enabled = profile.canBind && !profile.pinnedRemotely,
+            enabled = profile.canBind,
             colors = IconButtonDefaults.iconButtonColors(
                 contentColor = MaterialTheme.colorScheme.tertiary,
             ),
@@ -685,7 +694,7 @@ private fun ProfileItemContent(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f, false),
                 )
-                if (profile.pinnedRemotely) {
+                if (profile.binding == ProfileBinding.Other) {
                     Icon(
                         Icons.Filled.Link,
                         contentDescription = stringResource(Res.string.profile_remote_pin),

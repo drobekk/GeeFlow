@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Stoomboiler ingeschakeld</string>
     <string name="device_dashboard_steam_boiler_off">Stoomboiler uitgeschakeld</string>
     <string name="profile_list_search">Zoeken</string>
+    <string name="profile_delete_pinned">Dit profiel is vastgezet. Verwijderen verandert het programma op de machine niet.</string>
+    <string name="profile_delete_confirm">Dit kan niet ongedaan worden gemaakt. Met WebDAV wordt het profiel ook op andere apparaten verwijderd.</string>
     <string name="profile_list_delete">Profiel verwijderen</string>
     <string name="profile_list_duplicate">Profiel dupliceren</string>
     <string name="profile_list_duplicate_name">%1$s (kopie)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Donker</string>
     <string name="profile_details_rating_description">Hoe smaakte deze koffie?</string>
     <string name="profile_editor_test">Testen</string>
-    <string name="profile_editor_bound_requires_connection">Profiel gekoppeld aan machine. Verbind om op te slaan.</string>
+    <string name="profile_editor_bound_requires_connection">Maak verbinding met de machine waaraan dit profiel is gekoppeld om het te bewerken.</string>
     <string name="profile_editor_add_step">Stap toevoegen</string>
     <string name="profile_editor_remove_step">Stap verwijderen</string>
     <string name="profile_editor_end_step">Eindconditie</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Maalsnelheid</string>
     <string name="profile_editor_single_dose_set_grinder">Molen instellen</string>
     <string name="profile_list_grinder_settings_sent">Moleninstellingen verzonden</string>
-    <string name="profile_remote_pin">Vastgezet op een ander apparaat. Maak het profiel daar los om het programma te wijzigen.</string>
+    <string name="profile_remote_pin">Dit profiel is vastgezet. Je kunt alleen de details bewerken. Dupliceer het profiel of zet een ander profiel vast om het programma te wijzigen.</string>
 </resources>

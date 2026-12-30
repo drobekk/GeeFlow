@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Паровой бойлер включен</string>
     <string name="device_dashboard_steam_boiler_off">Паровой бойлер выключен</string>
     <string name="profile_list_search">Поиск</string>
+    <string name="profile_delete_pinned">Профиль закреплён. Удаление не изменит программу в кофемашине.</string>
+    <string name="profile_delete_confirm">Удаление нельзя отменить. При использовании WebDAV профиль также удалится с других устройств.</string>
     <string name="profile_list_delete">Удалить профиль</string>
     <string name="profile_list_duplicate">Дублировать профиль</string>
     <string name="profile_list_duplicate_name">%1$s (копия)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Тёмная</string>
     <string name="profile_details_rating_description">Как вам вкус этого кофе?</string>
     <string name="profile_editor_test">Тест</string>
-    <string name="profile_editor_bound_requires_connection">Профиль привязан к машине. Подключите для сохранения.</string>
+    <string name="profile_editor_bound_requires_connection">Чтобы изменить профиль, подключитесь к кофемашине, за которой он закреплён.</string>
     <string name="profile_editor_add_step">Добавить шаг</string>
     <string name="profile_editor_remove_step">Удалить шаг</string>
     <string name="profile_editor_end_step">Условие окончания</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Скорость помола</string>
     <string name="profile_editor_single_dose_set_grinder">Настроить кофемолку</string>
     <string name="profile_list_grinder_settings_sent">Настройки кофемолки отправлены</string>
-    <string name="profile_remote_pin">Профиль закреплён на другом устройстве. Открепите его там для изменения программы.</string>
+    <string name="profile_remote_pin">Профиль закреплён. Можно менять только сведения о нём. Чтобы изменить программу, создайте копию профиля или закрепите другой.</string>
 </resources>

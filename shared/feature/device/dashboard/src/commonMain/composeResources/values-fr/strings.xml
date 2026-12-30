@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Chaudière vapeur activée</string>
     <string name="device_dashboard_steam_boiler_off">Chaudière vapeur désactivée</string>
     <string name="profile_list_search">Rechercher</string>
+    <string name="profile_delete_pinned">Ce profil est épinglé. Sa suppression ne modifiera pas le programme de la machine.</string>
+    <string name="profile_delete_confirm">Cette action est irréversible. Avec WebDAV, le profil sera aussi supprimé des autres appareils.</string>
     <string name="profile_list_delete">Supprimer le profil</string>
     <string name="profile_list_duplicate">Dupliquer le profil</string>
     <string name="profile_list_duplicate_name">%1$s (copie)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Foncé</string>
     <string name="profile_details_rating_description">Comment avez-vous trouvé le goût de ce café ?</string>
     <string name="profile_editor_test">Tester</string>
-    <string name="profile_editor_bound_requires_connection">Profil lié à la machine. Connectez-la pour enregistrer.</string>
+    <string name="profile_editor_bound_requires_connection">Pour modifier ce profil, connectez-vous à la machine à laquelle il est épinglé.</string>
     <string name="profile_editor_add_step">Ajouter une étape</string>
     <string name="profile_editor_remove_step">Supprimer l’étape</string>
     <string name="profile_editor_end_step">Condition de fin</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Vitesse de mouture</string>
     <string name="profile_editor_single_dose_set_grinder">Régler le moulin</string>
     <string name="profile_list_grinder_settings_sent">Réglages du moulin envoyés</string>
-    <string name="profile_remote_pin">Profil épinglé sur un autre appareil. Détachez-le là-bas pour modifier le programme.</string>
+    <string name="profile_remote_pin">Ce profil est épinglé. Seuls ses détails sont modifiables. Pour modifier le programme, dupliquez ce profil ou épinglez-en un autre.</string>
 </resources>

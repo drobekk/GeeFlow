@@ -6,7 +6,9 @@ import app.geeflow.data.brew.model.CoffeeMetadata
 import app.geeflow.data.device.model.ProfileExecution
 import app.geeflow.data.device.model.ProfileSupport
 import app.geeflow.domain.brew.usecase.GetBrewProfileUseCase
+import app.geeflow.domain.brew.usecase.GetProfileEditAccessUseCase
 import app.geeflow.domain.brew.usecase.ObserveUserProfilesUseCase
+import app.geeflow.domain.brew.usecase.ProfileEditAccess
 import app.geeflow.domain.brew.usecase.SaveProfileDetailsUseCase
 import app.geeflow.domain.device.usecase.GetProfileSupportUseCase
 import app.geeflow.presentation.feature.device.dashboard.ProfileEditor
@@ -88,6 +90,9 @@ class ProfileDetailsViewModelTest {
 
     private fun editor(session: ProfileEditorSession) = ProfileDetailsViewModel(
         source = ProfileDetailsSource.Draft(session),
+        editAccess = mockk<GetProfileEditAccessUseCase> {
+            every { this@mockk(any(), any()) } returns ProfileEditAccess.Unpinned
+        },
         saveDetails = saveDetails,
         getSelectedUser = mockk(),
         getBrewProfile = getProfile,

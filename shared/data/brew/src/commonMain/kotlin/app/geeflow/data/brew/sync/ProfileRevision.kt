@@ -30,8 +30,24 @@ data class ProfileSnapshot(
     val order: ProfileOrder = ProfileOrder(),
 )
 
+data class LocalProfilePin(
+    val profileId: Long,
+    val machineId: String,
+    val pinnedAt: Long,
+)
+
+@Serializable
+data class ProfilePin(
+    val syncId: String,
+    val pinnedAt: Long,
+    val clientId: String,
+) : Comparable<ProfilePin> {
+    override fun compareTo(other: ProfilePin): Int =
+        compareValuesBy(this, other, { it.pinnedAt }, { it.syncId }, { it.clientId })
+}
+
 data class ProfileCollection(
     val entries: List<ProfileRevision>,
-    val pins: Map<String, Set<String>>,
+    val pins: Map<String, ProfilePin>,
     val order: ProfileOrder = ProfileOrder(),
 )

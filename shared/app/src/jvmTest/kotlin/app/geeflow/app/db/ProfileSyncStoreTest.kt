@@ -1,5 +1,6 @@
 package app.geeflow.app.db
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import app.geeflow.data.brew.ProfileReset
 import app.geeflow.data.brew.impl.BrewProfileRepositoryImpl
@@ -11,8 +12,13 @@ import app.geeflow.data.brew.model.Condition
 import app.geeflow.data.brew.model.ProfileStep
 import app.geeflow.data.brew.provider.DefaultBrewProfileProvider
 import app.geeflow.data.brew.sync.ProfileCollection
+import app.geeflow.data.brew.sync.ProfilePin
 import app.geeflow.data.brew.sync.merge
 import app.geeflow.data.brew.transfer.ProfileJsonCodec
+import app.geeflow.data.device.impl.DeviceRepositoryImpl
+import app.geeflow.data.device.impl.DevicesDao
+import app.geeflow.data.device.model.Device
+import app.geeflow.data.device.model.DeviceConnection
 import app.geeflow.domain.exception.ProfileLimitExceededException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -29,6 +35,7 @@ class ProfileSyncStoreTest {
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
     private val defaults = DefaultBrewProfileProvider()
     private val repository: BrewProfileRepositoryImpl
+    private val devices: DeviceRepositoryImpl
     private val shot = BrewProfile(
         userId = 1,
         name = "Espresso",
@@ -43,7 +50,8 @@ class ProfileSyncStoreTest {
         val database = AppDatabaseModule().appDatabase(object : DatabaseDriverFactory {
             override fun createDriver() = driver
         })
-        val dao = BrewsDao(database)
+        devices = DeviceRepositoryImpl(DevicesDao(database))
+        val dao = BrewsDao(database, AppDatabaseModule().profileBindingCleaner(database))
         val store = ProfileSyncStore(database, dao, defaults)
 
         val batches = ProfileBatchStore(database, dao, store, defaults)
@@ -52,6 +60,24 @@ class ProfileSyncStoreTest {
 
     @AfterTest
     fun close() = driver.close()
+
+    @Test
+    fun `when a local machine changes profile then other machines keep their pins`() {
+        repository.addBrewProfile(shot)
+        val local = repository.syncSnapshot(1)
+        val entry = local.entries.single()
+        val id = checkNotNull(entry.profile).id
+        val pins = mapOf("a" to ProfilePin(entry.syncId, 10, "phone"), "b" to ProfilePin(entry.syncId, 20, "tablet"))
+        repository.applySync(1, local, ProfileCollection(local.entries, pins))
+
+        repository.clearMachinePin("a")
+        val remaining = checkNotNull(repository.getBrewProfileById(id))
+        repository.clearMachinePin("b")
+        val released = checkNotNull(repository.getBrewProfileById(id))
+
+        assertEquals(setOf("b"), remaining.remoteMachineIds)
+        assertFalse(released.pinnedRemotely)
+    }
 
     @Test
     fun `when a deletion closes a position gap then only the deletion counts as a local edit`() = runTest {
@@ -126,13 +152,12 @@ class ProfileSyncStoreTest {
     fun `when the other device releases a pin then program edits become available again`() {
         repository.addBrewProfile(shot)
         val local = repository.syncSnapshot(1)
-        val pin = mapOf("other" to setOf(local.entries.single().syncId))
+        val pin = mapOf("machine" to ProfilePin(local.entries.single().syncId, 1, "other"))
         val profile = repository.getBrewProfilesForUser(1).single()
         val changed = profile.copy(finishCondition = Condition.Weight(30f))
         repository.applySync(1, local, ProfileCollection(local.entries, pin))
 
         val modifyProgram = runCatching { repository.addBrewProfile(changed) }
-        val remove = runCatching { repository.removeBrewProfile(profile.id) }
         repository.updateDetails(profile.id, 1, profile.name, "Edited", profile.coffee)
         val edited = checkNotNull(repository.getBrewProfileById(profile.id))
         val next = repository.syncSnapshot(1)
@@ -140,20 +165,45 @@ class ProfileSyncStoreTest {
         repository.addBrewProfile(changed)
 
         assertTrue(modifyProgram.isFailure)
-        assertTrue(remove.isFailure)
         assertTrue(edited.pinnedRemotely)
+        assertTrue(edited.isPinnedRemotelyTo("machine"))
+        assertFalse(edited.isPinnedRemotelyTo("other"))
         assertEquals("Edited", edited.description)
         assertEquals(changed, repository.getBrewProfileById(profile.id))
     }
 
     @Test
-    fun `when resetting profiles then a local pin retains its ID and content`() {
+    fun `when deleting a profile bound to several machines then local and remote references are cleared`() {
         repository.addBrewProfile(shot)
-        val original = repository.getBrewProfilesForUser(1).single()
+        val snapshot = repository.syncSnapshot(1)
+        val entry = snapshot.entries.single()
+        val id = checkNotNull(entry.profile).id
+        val remote = mapOf("remote" to ProfilePin(entry.syncId, 20, "phone"))
+        repository.applySync(1, snapshot, ProfileCollection(snapshot.entries, remote))
+        bindMachine(id, "A")
+        bindMachine(id, "B")
 
-        repository.resetProfilesForUser(1, setOf(original.id), ProfileReset.RestoreDefaults)
+        repository.removeBrewProfile(id)
 
-        assertEquals(original, repository.getBrewProfileById(original.id))
+        assertNull(repository.getBrewProfileById(id))
+        assertTrue(devices.devices.value.size == 2)
+        assertTrue(devices.devices.value.all { it.boundProfileId == null && it.boundAt == 0L })
+        assertNull(repository.syncSnapshot(1).entries.single().profile)
+        assertNoPins()
+    }
+
+    @Test
+    fun `when WebDAV deletes a bound profile then the device list releases the binding`() {
+        repository.addBrewProfile(shot)
+        copyCollection(1, 2)
+        val local = repository.getBrewProfilesForUser(2).single()
+        bindMachine(local.id, "A")
+        repository.removeBrewProfile(repository.getBrewProfilesForUser(1).single().id)
+
+        copyCollection(1, 2)
+
+        assertNull(devices.devices.value.single().boundProfileId)
+        assertNull(repository.getBrewProfileById(local.id))
     }
 
     @Test
@@ -261,7 +311,7 @@ class ProfileSyncStoreTest {
         copyCollection(1, 2)
         val before = repository.localChanges(1).first()
 
-        repository.resetProfilesForUser(1, emptySet(), ProfileReset.DeleteAll)
+        repository.resetProfilesForUser(1, ProfileReset.DeleteAll)
         repository.seedDefaultProfilesIfEmpty(1)
         copyCollection(1, 2)
         repository.seedDefaultProfilesIfEmpty(2)
@@ -272,46 +322,41 @@ class ProfileSyncStoreTest {
     }
 
     @Test
-    fun `when replacing profiles then local and remote pins survive and only one change is published`() = runTest {
+    fun `when deleting profiles then local and remote pins are cleared and only one change is published`() = runTest {
         repository.appendProfiles(1, listOf(shot, shot.copy(name = "Remote"), shot.copy(name = "Remove")))
         val current = repository.syncSnapshot(1)
-        val remote = mapOf("other" to setOf(current.entries[1].syncId))
+        val remote = mapOf("machine" to ProfilePin(current.entries[1].syncId, 1, "other"))
         repository.applySync(1, current, ProfileCollection(current.entries, remote))
         val original = repository.getBrewProfilesForUser(1)
         val before = repository.localChanges(1).first()
-        val changed = shot.copy(description = "Changed")
-        val action = ProfileReset.Replace(listOf(shot, changed, shot.copy(name = "New")), checkSyncSize = true)
 
-        val count = repository.resetProfilesForUser(1, setOf(original.first().id), action)
+        bindMachine(original.first().id, "A")
+        val count = repository.resetProfilesForUser(1, ProfileReset.DeleteAll)
 
-        val after = repository.getBrewProfilesForUser(1)
-        assertEquals(2, count)
-        assertEquals(changed.description, after[2].description)
-        assertEquals(original.take(2), after.take(2))
-        assertEquals(listOf("Espresso (2)", "New"), after.drop(2).map { it.name })
-        assertTrue(checkNotNull(repository.getBrewProfileById(original[1].id)).pinnedRemotely)
-        assertNull(repository.getBrewProfileById(original[2].id))
+        assertEquals(3, count)
+        assertTrue(repository.getBrewProfilesForUser(1).isEmpty())
+        assertNull(devices.devices.value.single().boundProfileId)
+        assertNoPins()
         assertEquals(before + 1, repository.localChanges(1).first())
     }
 
     @Test
-    fun `when replacement fails after removing the old profiles then the entire transaction rolls back`() = runTest {
+    fun `when merging a ZIP twice then changed recipes are numbered once and duplicates never trigger sync`() = runTest {
         repository.addBrewProfile(shot)
-        val before = repository.syncSnapshot(1)
-        val changes = repository.localChanges(1).first()
-        driver.execute(
-            null,
-            """CREATE TRIGGER reject_replacement BEFORE INSERT ON brew_profiles
-                WHEN NEW.name = 'Second' BEGIN SELECT RAISE(ABORT, 'rejected'); END""",
-            0,
-        )
-        val action = ProfileReset.Replace(listOf(shot, shot.copy(name = "Second")), checkSyncSize = false)
+        val before = repository.localChanges(1).first()
+        val changed = shot.copy(description = "Changed")
+        val archive = listOf(shot, changed, changed, shot.copy(name = "New"))
 
-        val result = runCatching { repository.resetProfilesForUser(1, emptySet(), action) }
+        val first = repository.appendProfiles(1, archive, checkSyncSize = true, skipDuplicates = true)
+        val second = repository.appendProfiles(1, archive, checkSyncSize = true, skipDuplicates = true)
 
-        assertTrue(result.isFailure)
-        assertEquals(before, repository.syncSnapshot(1))
-        assertEquals(changes, repository.localChanges(1).first())
+        assertEquals(listOf("Espresso (2)", "New"), first)
+        assertTrue(second.isEmpty())
+        val profiles = repository.getBrewProfilesForUser(1)
+        assertEquals(listOf("Espresso", "Espresso (2)", "New"), profiles.map { it.name })
+        assertEquals(shot.description, profiles.first().description)
+        assertEquals(changed.description, profiles[1].description)
+        assertEquals(before + 1, repository.localChanges(1).first())
     }
 
     @Test
@@ -320,25 +365,45 @@ class ProfileSyncStoreTest {
         repository.addBrewProfile(shot.copy(position = 20, name = "Pinned"))
         val pinned = repository.getBrewProfilesForUser(1).last()
 
-        repository.resetProfilesForUser(1, setOf(pinned.id), ProfileReset.RestoreDefaults)
+        bindMachine(pinned.id, "A")
+
+        repository.resetProfilesForUser(1, ProfileReset.RestoreDefaults)
         val result = repository.getBrewProfilesForUser(1)
 
-        assertEquals(pinned.copy(position = 0), result.first())
+        assertNull(devices.devices.value.single().boundProfileId)
         assertEquals(result.indices.toList(), result.map { it.position })
-        assertEquals(defaults.getDefaultProfiles(1).map { it.name }, result.drop(1).map { it.name })
+        assertEquals(defaults.getDefaultProfiles(1).map { it.name }, result.map { it.name })
     }
 
     @Test
-    fun `when a ZIP only contains the pinned profile then replacement keeps its ID and local settings`() {
+    fun `when merging an existing profile then its ID position and local settings stay unchanged`() {
         repository.addBrewProfile(shot.copy(autoLinkOpen = true, position = 7))
         val pinned = repository.getBrewProfilesForUser(1).single()
         val incoming = ProfileJsonCodec.decode(ProfileJsonCodec.encode(pinned), 1)
-        val action = ProfileReset.Replace(listOf(incoming), checkSyncSize = true)
 
-        val count = repository.resetProfilesForUser(1, setOf(pinned.id), action)
+        val added = repository.appendProfiles(1, listOf(incoming), checkSyncSize = true, skipDuplicates = true)
 
-        assertEquals(0, count)
-        assertEquals(pinned.copy(position = 0), repository.getBrewProfilesForUser(1).single())
+        assertTrue(added.isEmpty())
+        assertEquals(pinned, repository.getBrewProfilesForUser(1).single())
+    }
+
+    private fun bindMachine(profileId: Long, name: String) {
+        val id = devices.addDevice(Device(name = name, connection = DeviceConnection.Ble(name, name)))
+        devices.bindProfile(id, profileId)
+        assertEquals(profileId, devices.getDeviceById(id)?.boundProfileId)
+    }
+
+    private fun assertNoPins() {
+        val pins = driver.executeQuery(
+            null,
+            "SELECT count(*) FROM profile_machine_pins",
+            { cursor ->
+                cursor.next()
+                QueryResult.Value(cursor.getLong(0))
+            },
+            0,
+        ).value
+        assertEquals(0L, pins)
     }
 
     private fun maximumSizeProfile(): BrewProfile {

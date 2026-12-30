@@ -37,8 +37,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ProfileBadge(profile: Profile, onGrinderClick: (String) -> Unit) {
     val badge = when {
         profile.selected && profile.singleDoseEnabled -> ProfileBadgeType.Grinder
-        profile.bound && profile.selected -> ProfileBadgeType.BoundSelected
-        profile.bound -> ProfileBadgeType.Bound
+        profile.binding.onSelectedMachine && profile.selected -> ProfileBadgeType.BoundSelected
+        profile.binding.onSelectedMachine -> ProfileBadgeType.Bound
         profile.selected -> ProfileBadgeType.Selected
         else -> ProfileBadgeType.Plain
     }

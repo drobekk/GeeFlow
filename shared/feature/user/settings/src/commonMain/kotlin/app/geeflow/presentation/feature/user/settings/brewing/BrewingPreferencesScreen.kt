@@ -29,9 +29,10 @@ import app.geeflow.navigation.Navigator
 import app.geeflow.navigation.NavigatorEffect
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.AutoConnectChanged
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.BackClicked
+import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.DeleteProfilesClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.ExportProfilesClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.ImportProfilesClicked
-import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.ResetProfilesClicked
+import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.RestoreProfilesClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.TemperatureUnitClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.WebDavClicked
 import app.geeflow.presentation.feature.user.settings.brewing.components.BrewingPreferencesDialogs
@@ -47,18 +48,20 @@ import app.geeflow.ui.theme.GeeFlowTheme
 import geeflow.shared.feature.user.settings.generated.resources.Res
 import geeflow.shared.feature.user.settings.generated.resources.dav_profiles
 import geeflow.shared.feature.user.settings.generated.resources.dav_title
+import geeflow.shared.feature.user.settings.generated.resources.profiles_delete
+import geeflow.shared.feature.user.settings.generated.resources.profiles_delete_description
 import geeflow.shared.feature.user.settings.generated.resources.profiles_description
 import geeflow.shared.feature.user.settings.generated.resources.profiles_export
 import geeflow.shared.feature.user.settings.generated.resources.profiles_formats
 import geeflow.shared.feature.user.settings.generated.resources.profiles_import
-import geeflow.shared.feature.user.settings.generated.resources.profiles_reset
-import geeflow.shared.feature.user.settings.generated.resources.profiles_reset_description
+import geeflow.shared.feature.user.settings.generated.resources.profiles_restore_description
 import geeflow.shared.feature.user.settings.generated.resources.profiles_title
 import geeflow.shared.feature.user.settings.generated.resources.profiles_zip
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_auto_connect
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_auto_connect_description
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_preferences
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_preferences_description
+import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_restore_default_profiles
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_temperature_unit
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -193,12 +196,20 @@ private fun BrewingContent(
                 .clickable { onEvent(WebDavClicked) },
         )
         GeeFlowNavigationListItem(
-            title = stringResource(Res.string.profiles_reset),
+            title = stringResource(Res.string.user_settings_brewing_restore_default_profiles),
+            subtitle = stringResource(Res.string.profiles_restore_description),
             enabled = !viewState.transferring,
-            subtitle = stringResource(Res.string.profiles_reset_description),
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(enabled = !viewState.transferring) { onEvent(ResetProfilesClicked) },
+                .clickable(enabled = !viewState.transferring) { onEvent(RestoreProfilesClicked) },
+        )
+        GeeFlowNavigationListItem(
+            title = stringResource(Res.string.profiles_delete),
+            subtitle = stringResource(Res.string.profiles_delete_description),
+            enabled = !viewState.transferring,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(enabled = !viewState.transferring) { onEvent(DeleteProfilesClicked) },
         )
     }
 }

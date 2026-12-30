@@ -5,6 +5,7 @@ import app.geeflow.data.brew.model.BrewProfile
 import app.geeflow.data.device.DeviceControllerProvider
 import app.geeflow.data.device.DeviceRepository
 import app.geeflow.data.device.assessProfile
+import app.geeflow.domain.brew.profileMachineId
 import app.geeflow.domain.device.usecase.requireConnected
 import app.geeflow.domain.exception.ProfileBindingNotAllowedException
 import org.koin.core.annotation.Factory
@@ -32,5 +33,6 @@ class BindProfileUseCase(
         requireConnected(deviceId)
         profiles.bindProfile(profile)
         deviceRepository.bindProfile(deviceId, profile.id)
+        deviceRepository.getDeviceById(deviceId)?.profileMachineId?.let(brewProfileRepository::clearMachinePin)
     }
 }

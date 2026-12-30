@@ -5,6 +5,7 @@ import app.geeflow.data.brew.impl.BrewDataPointsAdapter
 import app.geeflow.data.brew.impl.BrewProgramAdapter
 import app.geeflow.data.brew.impl.ConditionAdapter
 import app.geeflow.data.brew.impl.FreeHandRecordingAdapter
+import app.geeflow.data.brew.impl.ProfileBindingCleaner
 import app.geeflow.data.brew.impl.ProfileExecutionTraceAdapter
 import app.geeflow.data.brew.impl.ProfileStepsAdapter
 import app.geeflow.data.brew.model.BrewMode
@@ -33,6 +34,10 @@ class AppDatabaseModule {
             executionTraceAdapter = ProfileExecutionTraceAdapter,
         ),
     )
+
+    @Single
+    fun profileBindingCleaner(database: AppDatabase): ProfileBindingCleaner =
+        ProfileBindingCleaner { database.deviceQueries.clearProfileBinding(it) }
 
     @Single
     fun userAppDatabase(appDatabase: AppDatabase): UserDatabase = appDatabase

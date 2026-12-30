@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Boiler de abur pornit</string>
     <string name="device_dashboard_steam_boiler_off">Boiler de abur oprit</string>
     <string name="profile_list_search">Căutare</string>
+    <string name="profile_delete_pinned">Profilul este fixat. Ștergerea nu modifică programul espressorului.</string>
+    <string name="profile_delete_confirm">Ștergerea este ireversibilă. Dacă folosești WebDAV, profilul va fi șters și de pe celelalte dispozitive.</string>
     <string name="profile_list_delete">Șterge profilul</string>
     <string name="profile_list_duplicate">Duplică profilul</string>
     <string name="profile_list_duplicate_name">%1$s (copie)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Închis</string>
     <string name="profile_details_rating_description">Cum ți s-a părut gustul acestei cafele?</string>
     <string name="profile_editor_test">Test</string>
-    <string name="profile_editor_bound_requires_connection">Profil asociat aparatului. Conectează-l pentru a salva modificările.</string>
+    <string name="profile_editor_bound_requires_connection">Pentru a edita acest profil, conectează-te la espressorul pe care este fixat.</string>
     <string name="profile_editor_add_step">Adaugă pas</string>
     <string name="profile_editor_remove_step">Elimină pasul</string>
     <string name="profile_editor_end_step">Condiție de final</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Viteză de măcinare</string>
     <string name="profile_editor_single_dose_set_grinder">Setează râșnița</string>
     <string name="profile_list_grinder_settings_sent">Setările râșniței au fost trimise</string>
-    <string name="profile_remote_pin">Fixat pe alt dispozitiv. Anulează fixarea acolo pentru a modifica programul.</string>
+    <string name="profile_remote_pin">Profilul este fixat. Poți edita doar detaliile. Pentru a modifica programul, duplică profilul sau fixează altul.</string>
 </resources>

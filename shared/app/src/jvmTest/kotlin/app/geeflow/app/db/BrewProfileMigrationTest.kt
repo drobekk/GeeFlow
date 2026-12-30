@@ -9,6 +9,7 @@ class BrewProfileMigrationTest {
     @Test
     fun `when upgrading a version three database then adding sync tables preserves existing profiles`() {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
+            driver.execute(null, "CREATE TABLE devices (id INTEGER PRIMARY KEY)", 0)
             driver.execute(null, "CREATE TABLE users (id INTEGER PRIMARY KEY)", 0)
             driver.execute(null, "CREATE TABLE brew_profiles (id INTEGER PRIMARY KEY, name TEXT NOT NULL)", 0)
             driver.execute(null, "INSERT INTO users VALUES (7)", 0)
@@ -16,7 +17,7 @@ class BrewProfileMigrationTest {
 
             AppDatabase.Schema.migrate(driver, oldVersion = 3, newVersion = 4)
             driver.execute(null, "INSERT INTO profile_sync_clients (userId, clientId) VALUES (7, 'phone')", 0)
-            driver.execute(null, "INSERT INTO profile_sync VALUES (7, 'example', 1, 0, 'v1', 0)", 0)
+            driver.execute(null, "INSERT INTO profile_sync VALUES (7, 'example', 1, 0, 'v1')", 0)
             val migrated = driver.executeQuery(
                 null,
                 """

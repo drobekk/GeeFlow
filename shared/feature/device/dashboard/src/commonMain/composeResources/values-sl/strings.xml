@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Parni kotliček vklopljen</string>
     <string name="device_dashboard_steam_boiler_off">Parni kotliček izklopljen</string>
     <string name="profile_list_search">Išči</string>
+    <string name="profile_delete_pinned">Profil je pripet. Izbris ne spremeni programa v kavnem aparatu.</string>
+    <string name="profile_delete_confirm">Izbrisa ni mogoče razveljaviti. Če uporabljate WebDAV, bo profil izbrisan tudi iz drugih naprav.</string>
     <string name="profile_list_delete">Izbriši profil</string>
     <string name="profile_list_duplicate">Podvoji profil</string>
     <string name="profile_list_duplicate_name">%1$s (kopija)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Temno</string>
     <string name="profile_details_rating_description">Kakšen je bil okus te kave?</string>
     <string name="profile_editor_test">Preizkus</string>
-    <string name="profile_editor_bound_requires_connection">Profil je dodeljen aparatu. Za shranjevanje se povežite.</string>
+    <string name="profile_editor_bound_requires_connection">Za urejanje profila se povežite s kavnim aparatom, na katerega je pripet.</string>
     <string name="profile_editor_add_step">Dodaj korak</string>
     <string name="profile_editor_remove_step">Odstrani korak</string>
     <string name="profile_editor_end_step">Pogoj za konec</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Hitrost mletja</string>
     <string name="profile_editor_single_dose_set_grinder">Nastavi mlinček</string>
     <string name="profile_list_grinder_settings_sent">Nastavitve mlinčka poslane</string>
-    <string name="profile_remote_pin">Pripeto v drugi napravi. Za spremembo programa tam odpnite profil.</string>
+    <string name="profile_remote_pin">Profil je pripet. Urejate lahko le podrobnosti. Če želite spremeniti program, podvojite profil ali pripnite drugega.</string>
 </resources>

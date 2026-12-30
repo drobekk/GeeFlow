@@ -12,15 +12,14 @@ import app.geeflow.domain.user.usecase.GetSelectedUserUseCase
 import app.geeflow.domain.user.usecase.SetAutoConnectUseCase
 import app.geeflow.domain.user.usecase.SetTemperatureUnitUseCase
 import app.geeflow.presentation.feature.user.settings.WebDavConfiguration
-import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.AddProfilesClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.AutoConnectChanged
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.BackClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.ConfirmProfileAction
+import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.DeleteProfilesClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.DialogDismissed
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.ExportProfilesClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.ImportProfilesClicked
-import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.RequestConfirmation
-import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.ResetProfilesClicked
+import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.RestoreProfilesClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.TemperatureUnitChanged
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.TemperatureUnitClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.WebDavClicked
@@ -70,19 +69,19 @@ internal class BrewingPreferencesViewModel(
     fun importFile(pick: suspend () -> ByteArray?) = transfer {
         val userId = getSelectedUser().first()?.id ?: return@transfer
         val bytes = pick() ?: return@transfer
-        val batch = importProfiles.prepare(bytes, userId)
-        if (batch.isArchive) {
-            modify { copy(dialog = Dialog.ImportArchive(batch)) }
-        } else {
-            showImported(importProfiles.add(batch))
-        }
-    }
-
-    private suspend fun showImported(count: Int) {
-        emitEvent(BrewingPreferencesEffect.Message(getString(Res.string.profiles_imported, count)))
+        val result = importProfiles.importFile(bytes, userId)
+        val message = getString(Res.string.profiles_imported, result.added, result.skipped)
+        emitEvent(BrewingPreferencesEffect.Message(message))
     }
 
     private fun dismissDialog() = modify { copy(dialog = null) }
+
+    private fun requestReset(confirmation: (Long) -> Dialog.Confirm) {
+        launch {
+            val userId = getSelectedUser().first()?.id ?: return@launch
+            modify { copy(dialog = confirmation(userId)) }
+        }
+    }
 
     private fun confirmProfileAction() {
         val action = viewState.value.dialog as? Dialog.Confirm ?: return
@@ -98,7 +97,6 @@ internal class BrewingPreferencesViewModel(
                     val count = resetProfiles.deleteAll(action.userId)
                     emitEvent(BrewingPreferencesEffect.Message(getString(Res.string.profiles_deleted, count)))
                 }
-                is Dialog.Confirm.Replace -> showImported(resetProfiles.replace(action.archive))
             }
         }
     }
@@ -131,16 +129,8 @@ internal class BrewingPreferencesViewModel(
             ExportProfilesClicked -> emitEvent(BrewingPreferencesEffect.ExportProfiles)
             ImportProfilesClicked -> emitEvent(BrewingPreferencesEffect.ImportProfiles)
             is WebDavClicked -> navigateTo(WebDavConfiguration)
-            ResetProfilesClicked -> launch {
-                val userId = getSelectedUser().first()?.id ?: return@launch
-                modify { copy(dialog = Dialog.ResetProfiles(userId)) }
-            }
-            AddProfilesClicked -> {
-                val archive = (viewState.value.dialog as? Dialog.ImportArchive)?.archive ?: return
-                dismissDialog()
-                transfer { showImported(importProfiles.add(archive)) }
-            }
-            is RequestConfirmation -> modify { copy(dialog = event.action) }
+            RestoreProfilesClicked -> requestReset { Dialog.Confirm.Restore(it) }
+            DeleteProfilesClicked -> requestReset { Dialog.Confirm.Delete(it) }
             ConfirmProfileAction -> confirmProfileAction()
             DialogDismissed -> dismissDialog()
         }

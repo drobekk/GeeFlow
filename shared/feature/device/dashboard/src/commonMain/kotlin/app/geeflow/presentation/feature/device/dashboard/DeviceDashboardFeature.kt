@@ -76,7 +76,11 @@ internal data class ProfileEditor(
 internal data class EditProfileDetails(val editor: ProfileEditor) : NavKey
 
 @Serializable
-internal data class EditSavedProfileDetails(val profileId: Long) : NavKey
+internal data class EditSavedProfileDetails(
+    val profileId: Long,
+    val deviceId: Long,
+    val programLocked: Boolean = false,
+) : NavKey
 
 @Serializable
 internal data class EditStep(val editor: ProfileEditor, val stepId: Long? = null) : NavKey
@@ -120,8 +124,8 @@ internal class DeviceDashboardNavFeature : NavFeature {
             ProfileDetailsScreen(koinViewModel { parametersOf(source) }, navigator)
         }
         entry<EditSavedProfileDetails> {
-            val source = ProfileDetailsSource.Saved(it.profileId)
-            ProfileDetailsScreen(koinViewModel { parametersOf(source) }, navigator)
+            val source = ProfileDetailsSource.Saved(it.profileId, it.deviceId)
+            ProfileDetailsScreen(koinViewModel { parametersOf(source) }, navigator, programLocked = it.programLocked)
         }
         entry<EditStep> { route ->
             val session = editorSession(route.editor)

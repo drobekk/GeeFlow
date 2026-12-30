@@ -42,6 +42,7 @@ class BindProfileUseCaseTest {
     )
 
     init {
+        every { devices.getDeviceById(9) } returns null
         every { provider.getController(9) } returns controller
         every { controller.deviceState } returns MutableStateFlow(
             DeviceState(connectionStatus = DeviceState.ConnectionStatus.Connected)

@@ -17,6 +17,6 @@ interface DeviceRepository {
     fun setLastUsedDevice(id: Long)
     fun updateConnection(id: Long, connection: DeviceConnection)
     fun bindProfile(deviceId: Long, profileId: Long)
-    fun unbindProfile(deviceId: Long)
+    fun applySyncedBinding(device: Device, profileId: Long, pinnedAt: Long)
     fun clearAll()
 }

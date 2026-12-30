@@ -2,6 +2,7 @@
 
 package app.geeflow.data.device.impl
 
+import app.cash.sqldelight.Query
 import app.geeflow.data.device.db.AppDatabase
 import app.geeflow.data.device.model.Device
 import app.geeflow.data.device.model.DeviceConnection
@@ -12,9 +13,13 @@ import org.koin.core.annotation.Singleton
 class DevicesDao(database: AppDatabase) {
     private val dbQuery = database.deviceQueries
 
-    fun getAllDevices(): List<Device> = dbQuery
-        .selectAll(::mapToDevice)
-        .executeAsList()
+    private val allDevices = dbQuery.selectAll(::mapToDevice)
+
+    fun observeDevices(onChange: () -> Unit) {
+        allDevices.addListener(Query.Listener { onChange() })
+    }
+
+    fun getAllDevices(): List<Device> = allDevices.executeAsList()
 
     fun getDeviceById(id: Long): Device? = dbQuery
         .selectById(id, ::mapToDevice)
@@ -63,12 +68,12 @@ class DevicesDao(database: AppDatabase) {
         dbQuery.updateName(name, id)
     }
 
-    fun bindProfile(deviceId: Long, profileId: Long) {
-        dbQuery.bindProfile(profileId, deviceId)
+    fun bindProfile(deviceId: Long, profileId: Long, boundAt: Long) {
+        dbQuery.bindProfile(profileId, boundAt, deviceId)
     }
 
-    fun unbindProfile(deviceId: Long) {
-        dbQuery.unbindProfile(deviceId)
+    fun applySyncedBinding(device: Device, profileId: Long, pinnedAt: Long) {
+        dbQuery.applySyncedBinding(profileId, pinnedAt, device.id, device.boundAt)
     }
 
     fun deleteDevice(id: Long) {
@@ -100,6 +105,7 @@ class DevicesDao(database: AppDatabase) {
         boundProfileId: Long?,
         modelId: String?,
         modelSource: String?,
+        boundAt: Long,
     ): Device = Device(
         id = id,
         name = name,
@@ -109,6 +115,7 @@ class DevicesDao(database: AppDatabase) {
         model = model,
         version = version,
         boundProfileId = boundProfileId,
+        boundAt = boundAt,
         modelId = modelId,
         modelSource = modelSource,
     )

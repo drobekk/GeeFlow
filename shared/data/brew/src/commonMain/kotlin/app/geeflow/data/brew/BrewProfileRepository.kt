@@ -7,12 +7,15 @@ import kotlinx.coroutines.flow.StateFlow
 interface BrewProfileRepository {
     val brewProfiles: StateFlow<List<BrewProfile>>
 
+    fun clearMachinePin(machineId: String)
+
     fun addBrewProfile(brewProfile: BrewProfile)
 
     fun appendProfiles(
         userId: Long,
         profiles: List<BrewProfile>,
         checkSyncSize: Boolean = false,
+        skipDuplicates: Boolean = false,
     ): List<String>
 
     fun updateDetails(
@@ -31,7 +34,7 @@ interface BrewProfileRepository {
 
     fun updateBrewProfilesPositions(profiles: List<BrewProfile>)
 
-    fun resetProfilesForUser(userId: Long, boundIds: Set<Long>, action: ProfileReset): Int
+    fun resetProfilesForUser(userId: Long, action: ProfileReset): Int
 
     fun seedDefaultProfilesIfEmpty(userId: Long)
 }

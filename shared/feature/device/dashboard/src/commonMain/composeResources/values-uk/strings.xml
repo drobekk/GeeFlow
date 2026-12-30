@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Паровий бойлер увімкнено</string>
     <string name="device_dashboard_steam_boiler_off">Паровий бойлер вимкнено</string>
     <string name="profile_list_search">Пошук</string>
+    <string name="profile_delete_pinned">Профіль закріплено. Видалення не змінить програму в кавомашині.</string>
+    <string name="profile_delete_confirm">Видалення неможливо скасувати. Якщо ви використовуєте WebDAV, профіль зникне й з інших пристроїв.</string>
     <string name="profile_list_delete">Видалити профіль</string>
     <string name="profile_list_duplicate">Дублювати профіль</string>
     <string name="profile_list_duplicate_name">%1$s (копія)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Темне</string>
     <string name="profile_details_rating_description">Як вам смак цієї кави?</string>
     <string name="profile_editor_test">Тест</string>
-    <string name="profile_editor_bound_requires_connection">Профіль прив\'язано до машини. Під\'єднайте для збереження.</string>
+    <string name="profile_editor_bound_requires_connection">Щоб змінити профіль, підключіться до кавомашини, за якою його закріплено.</string>
     <string name="profile_editor_add_step">Додати крок</string>
     <string name="profile_editor_remove_step">Видалити крок</string>
     <string name="profile_editor_end_step">Умова завершення</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Швидкість помелу</string>
     <string name="profile_editor_single_dose_set_grinder">Налаштувати кавомолку</string>
     <string name="profile_list_grinder_settings_sent">Налаштування кавомолки надіслано</string>
-    <string name="profile_remote_pin">Закріплено на іншому пристрої. Відкріпіть там, щоб змінити програму.</string>
+    <string name="profile_remote_pin">Профіль закріплено. Можна редагувати лише його відомості. Щоб змінити програму, створіть копію профілю або закріпіть інший.</string>
 </resources>

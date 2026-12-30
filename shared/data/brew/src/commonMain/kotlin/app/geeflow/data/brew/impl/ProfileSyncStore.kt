@@ -19,16 +19,13 @@ class ProfileSyncStore(
 ) {
     private val queries = database.profileSyncQueries
 
-    fun pinnedIds() = queries.pinned()
-        .executeAsList()
-        .filterNotNull()
-        .toSet()
+    fun remotePins(): Map<Long, Set<String>> = queries.pinned().executeAsList()
+        .groupBy({ checkNotNull(it.localId) }, { it.machineId })
+        .mapValues { it.value.toSet() }
 
-    fun clearPins(userId: Long) = queries.transaction {
-        queries.records(userId).executeAsList().forEach { record ->
-            queries.setPin(0, userId, record.syncId)
-        }
-    }
+    fun clearMachinePin(machineId: String) = queries.clearMachinePin(machineId)
+
+    fun clearPins(userId: Long) = queries.clearPins(userId)
 
     fun snapshot(userId: Long): ProfileSnapshot = queries.transactionWithResult {
         val clientId = queries.client(userId).executeAsOneOrNull() ?: run {
@@ -86,8 +83,7 @@ class ProfileSyncStore(
         val localId = if (id == BrewProfile.NEW_ID) queries.lastId().executeAsOne() else id
         val modifiedAt = nextTimestamp(previous?.modifiedAt ?: 0L)
         val syncId = previous?.syncId ?: uuid()
-        val pinned = localId in pinnedIds()
-        check(!deleted || !pinned)
+        if (deleted) queries.clearProfilePins(userId, syncId)
 
         queries.saveRecord(
             userId = userId,
@@ -96,9 +92,6 @@ class ProfileSyncStore(
             modifiedAt = modifiedAt,
             revision = uuid(),
         )
-
-        // Replacing a record resets its remote pin.
-        if (pinned) queries.setPin(1, userId, syncId)
     }
 
     fun apply(
@@ -110,11 +103,10 @@ class ProfileSyncStore(
         if (before != current) return@transactionWithResult false
 
         val local = current.entries.associateBy { it.syncId }
-        val remotePins = merged.pins
-            .filterKeys { it != current.clientId }
-            .values
-            .flatten()
-            .toSet()
+        queries.clearPins(userId)
+        merged.pins.forEach { (machineId, pin) ->
+            if (pin.clientId != current.clientId) queries.savePin(userId, machineId, pin.syncId)
+        }
 
         var position = 0
         for (entry in merged.entries) {
@@ -127,7 +119,6 @@ class ProfileSyncStore(
             }
 
             if (entry.profile != null) position++
-            queries.setPin(if (entry.syncId in remotePins) 1 else 0, userId, entry.syncId)
         }
 
         queries.setOrderStamp(merged.order.modifiedAt, merged.order.revision, userId)

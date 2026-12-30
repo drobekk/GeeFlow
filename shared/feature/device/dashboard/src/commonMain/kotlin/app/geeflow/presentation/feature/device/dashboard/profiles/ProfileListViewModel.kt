@@ -21,10 +21,12 @@ import app.geeflow.domain.brew.usecase.DuplicateProfileUseCase
 import app.geeflow.domain.brew.usecase.ExportBrewProfileUseCase
 import app.geeflow.domain.brew.usecase.GetBrewHistoryDataUseCase
 import app.geeflow.domain.brew.usecase.GetBrewHistoryUseCase
+import app.geeflow.domain.brew.usecase.GetProfileEditAccessUseCase
 import app.geeflow.domain.brew.usecase.ImportBrewProfileUseCase
-import app.geeflow.domain.brew.usecase.ObserveDeviceProfileUseCase
-import app.geeflow.domain.brew.usecase.ObserveUserProfilesUseCase
+import app.geeflow.domain.brew.usecase.ObserveProfileListUseCase
+import app.geeflow.domain.brew.usecase.ProfileEditAccess
 import app.geeflow.domain.brew.usecase.ProfileExport
+import app.geeflow.domain.brew.usecase.ProfileListEntry
 import app.geeflow.domain.brew.usecase.UpdateBrewProfilesPositionsUseCase
 import app.geeflow.domain.device.usecase.GetProfileSupportUseCase
 import app.geeflow.domain.device.usecase.ObserveDeviceStateUseCase
@@ -44,7 +46,7 @@ import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListEve
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListEvent.HistoryClicked
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListEvent.LoadMoreHistory
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListEvent.ProfileSelected
-import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListEvent.RemoveProfileClicked
+import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListEvent.Removal
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListEvent.Reordered
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListEvent.SearchQueryChanged
 import app.geeflow.presentation.feature.device.dashboard.profiles.ProfileListEvent.SetGrinderClicked
@@ -59,13 +61,13 @@ import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_
 import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_freehand
 import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_manual
 import geeflow.shared.feature.device.dashboard.generated.resources.brew_history_profile
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_bound_requires_connection
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_duplicate_name
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_grinder_settings_sent
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_list_imported
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -81,8 +83,8 @@ import geeflow.shared.core.ui.generated.resources.Res as CoreRes
 @Factory
 internal class ProfileListViewModel(
     @InjectedParam private val args: DeviceDashboard,
-    private val observeUserProfilesUseCase: ObserveUserProfilesUseCase,
-    private val observeDeviceProfileUseCase: ObserveDeviceProfileUseCase,
+    private val editAccess: GetProfileEditAccessUseCase,
+    private val observeProfileList: ObserveProfileListUseCase,
     private val observeDeviceStateUseCase: ObserveDeviceStateUseCase,
     private val getProfileSupport: GetProfileSupportUseCase,
     private val bindProfileUseCase: BindProfileUseCase,
@@ -132,14 +134,7 @@ internal class ProfileListViewModel(
         }
 
         launch {
-            combine(
-                observeDeviceProfileUseCase(args.deviceId),
-                observeUserProfilesUseCase(),
-            ) { deviceProfile, userProfiles ->
-                deviceProfile to (listOfNotNull(deviceProfile) + userProfiles.filter { it.id != deviceProfile?.id })
-            }.collect { (deviceProfile, profiles) ->
-                profilesChanged(profiles, deviceProfile?.id?.toString())
-            }
+            observeProfileList(args.deviceId).collect { profilesChanged(it) }
         }
         launch {
             observeDeviceStateUseCase(args.deviceId).collect {
@@ -167,7 +162,7 @@ internal class ProfileListViewModel(
         is BindProfileClicked -> bindProfile(event.id)
         is EditProfileClicked -> editProfile(event.id)
         is DuplicateProfileClicked -> duplicateProfile(event.id)
-        is RemoveProfileClicked -> removeProfile(event.id)
+        is Removal -> handleRemoval(event)
         is Reordered -> reorderProfiles(event.from, event.to)
     }
 
@@ -211,12 +206,14 @@ internal class ProfileListViewModel(
         launch { emitEvent(ShowSnackbar(error.profileTransferMessage())) }
     }
 
-    private fun editProfile(id: String) {
-        val profile = currentDomainProfiles.find { it.id.toString() == id } ?: return
-        if (profile.pinnedRemotely) {
-            navigateTo(EditSavedProfileDetails(profile.id))
-        } else {
-            navigateTo(ProfileEditor(args.deviceId, profile.id))
+    private fun editProfile(id: String) = launchCatching(::onError) {
+        val profileId = id.toLongOrNull() ?: return@launchCatching
+        when (editAccess(args.deviceId, profileId)) {
+            ProfileEditAccess.ConnectionRequired ->
+                emitEvent(ShowSnackbar(getString(Res.string.profile_editor_bound_requires_connection)))
+            ProfileEditAccess.DetailsOnly ->
+                navigateTo(EditSavedProfileDetails(profileId, args.deviceId, programLocked = true))
+            ProfileEditAccess.Unpinned, ProfileEditAccess.Bound -> navigateTo(ProfileEditor(args.deviceId, profileId))
         }
     }
 
@@ -306,7 +303,9 @@ internal class ProfileListViewModel(
 
     private fun reorderProfiles(from: Int, to: Int) {
         val profiles = viewState.value.profiles.toMutableList()
-        if (profiles.getOrNull(from)?.bound != false || profiles.getOrNull(to)?.bound != false) return
+        val source = profiles.getOrNull(from) ?: return
+        val target = profiles.getOrNull(to) ?: return
+        if (source.binding.onSelectedMachine || target.binding.onSelectedMachine) return
 
         val profile = profiles.removeAt(from)
         profiles.add(to, profile)
@@ -326,8 +325,16 @@ internal class ProfileListViewModel(
         duplicateProfileUseCase(profileId, getString(Res.string.profile_list_duplicate_name, source.name))
     }
 
-    private fun removeProfile(id: String) = launchCatching(::onError) {
-        id.toLongOrNull()?.let { deleteProfileUseCase(it) }
+    private fun handleRemoval(event: Removal) {
+        when (event) {
+            is Removal.Request -> modify { copy(pendingRemovalId = event.id) }
+            Removal.Dismiss -> modify { copy(pendingRemovalId = null) }
+            Removal.Confirm -> {
+                val id = viewState.value.pendingRemovalId?.toLongOrNull() ?: return
+                modify { copy(pendingRemovalId = null) }
+                launchCatching(::onError) { deleteProfileUseCase(id) }
+            }
+        }
     }
 
     private fun bindProfile(id: String) = launchCatching(::onError) {
@@ -358,44 +365,45 @@ internal class ProfileListViewModel(
         launch { emitEvent(ShowSnackbar(throwable.toUserMessage())) }
     }
 
-    private suspend fun profilesChanged(profiles: List<BrewProfile>, boundProfileId: String?) {
-        currentDomainProfiles = profiles
-        val selected = viewState.value.profiles.find { it.selected }?.id
-        val selectedProfileId = selected?.takeIf { id -> profiles.any { it.id.toString() == id } }
-            ?: profiles.firstOrNull()?.id?.toString()
-        val mappedProfiles = profiles.mapIndexed { index, profile ->
-            mapToProfile(
-                index = index,
-                profile = profile,
-                selected = selectedProfileId == profile.id.toString(),
-                bound = boundProfileId == profile.id.toString(),
-            )
+    private suspend fun profilesChanged(entries: List<ProfileListEntry>) {
+        currentDomainProfiles = entries.map { it.profile }
+        val previous = viewState.value.profiles
+        val currentPin = entries.firstOrNull { it.binding.onSelectedMachine }?.profile?.id?.toString()
+        val previousPin = previous.firstOrNull { it.binding.onSelectedMachine }?.id
+        val selected = previous.find { it.selected }?.id
+        val selectedProfileId = currentPin?.takeIf { it != previousPin }
+            ?: selected?.takeIf { id -> entries.any { it.profile.id.toString() == id } }
+            ?: entries.firstOrNull()?.profile?.id?.toString()
+        val mappedProfiles = entries.mapIndexed { index, entry ->
+            entry.mapToProfile(index, selected = selectedProfileId == entry.profile.id.toString())
         }
         modify { copy(profiles = mappedProfiles) }
         emitEvent(SelectProfile(selectedProfileId))
     }
 
-    private suspend fun mapToProfile(
+    private suspend fun ProfileListEntry.mapToProfile(
         index: Int,
-        profile: BrewProfile,
         selected: Boolean,
-        bound: Boolean,
-    ): ProfileListViewState.Profile = ProfileListViewState.Profile(
-        id = profile.id.toString(),
-        number = (index + 1).toString(),
-        name = profile.name,
-        description = profile.displayDescription(),
-        brewByWeight = BrewMetric.CupWeight in profile.requiredMetrics(),
-        singleDoseEnabled = profile.singleDoseSettings.enabled,
-        experimental = getProfileSupport(args.deviceId, profile).experimental,
-        canBind = getProfileSupport(args.deviceId, profile).bindingAllowed,
-        bound = bound,
-        pinnedRemotely = profile.pinnedRemotely,
-        selected = selected,
-        program = profile.program,
-        finishCondition = profile.finishCondition,
-        targetData = profile.toTargetData(),
-    )
+    ): ProfileListViewState.Profile {
+        val support = getProfileSupport(args.deviceId, profile)
+        return ProfileListViewState.Profile(
+            id = profile.id.toString(),
+            number = (index + 1).toString(),
+            name = profile.name,
+            description = profile.displayDescription(),
+            brewByWeight = BrewMetric.CupWeight in profile.requiredMetrics(),
+            singleDoseEnabled = profile.singleDoseSettings.enabled,
+            experimental = support.experimental,
+            canBind = !profile.pinnedRemotely && support.bindingAllowed,
+            binding = binding,
+            machineNames = machineNames,
+            canDelete = canDelete,
+            selected = selected,
+            program = profile.program,
+            finishCondition = profile.finishCondition,
+            targetData = profile.toTargetData(),
+        )
+    }
 
     private companion object {
         private const val HISTORY_PAGE_SIZE = 20

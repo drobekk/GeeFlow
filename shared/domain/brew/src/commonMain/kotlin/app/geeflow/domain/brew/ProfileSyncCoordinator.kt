@@ -40,9 +40,6 @@ class ProfileSyncCoordinator(
     private val state = MutableStateFlow<SyncState?>(null)
     val status = state.asStateFlow()
 
-    private val boundIds: Set<Long>
-        get() = devices.devices.value.mapNotNull { it.boundProfileId }.toSet()
-
     fun account(userId: Long) = settings.webDavSettings(userId)
 
     fun connection(userId: Long) = combine(
@@ -77,7 +74,7 @@ class ProfileSyncCoordinator(
     @OptIn(FlowPreview::class)
     private suspend fun syncOnChanges(userId: Long, config: WebDavSettings) {
         val changes = combine(profiles.localChanges(userId), devices.devices) { revision, machines ->
-            revision to machines.mapNotNull { it.boundProfileId }.toSet()
+            revision to machines.profilePins()
         }
 
         changes
@@ -146,13 +143,17 @@ class ProfileSyncCoordinator(
     private suspend fun exchange(userId: Long, config: WebDavSettings, password: String) {
         repeat(MAX_ATTEMPTS) {
             val snapshot = profiles.syncSnapshot(userId)
-            val pins = boundIds
+            val machines = devices.devices.value
+            val pins = machines.profilePins(snapshot.clientId)
             val merged = client.exchange(config, password, userId) { remote ->
                 snapshot.merge(remote, pins)
             }
 
             requireSelected(userId)
-            if (pins == boundIds && profiles.applySync(userId, snapshot, merged)) {
+            if (machines == devices.devices.value && profiles.applySync(userId, snapshot, merged)) {
+                if (merged.pins.isNotEmpty() && machines.isNotEmpty()) {
+                    devices.applySyncedBindings(machines, merged.pins, profiles.syncSnapshot(userId))
+                }
                 return
             }
         }

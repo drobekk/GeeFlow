@@ -8,7 +8,12 @@ sealed interface ProfileListEvent {
     data class SetGrinderClicked(val id: String) : ProfileListEvent
     data class EditProfileClicked(val id: String) : ProfileListEvent
     data class DuplicateProfileClicked(val id: String) : ProfileListEvent
-    data class RemoveProfileClicked(val id: String) : ProfileListEvent
+    sealed interface Removal : ProfileListEvent {
+        data class Request(val id: String) : Removal
+        data object Confirm : Removal
+        data object Dismiss : Removal
+    }
+
     data class BindProfileClicked(val id: String) : ProfileListEvent
     data class Reordered(val from: Int, val to: Int) : ProfileListEvent
     data class SearchQueryChanged(val query: String) : ProfileListEvent

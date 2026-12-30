@@ -6,6 +6,7 @@ import app.geeflow.data.brew.model.BrewPhase
 import app.geeflow.data.brew.model.BrewProgram
 import app.geeflow.data.brew.model.Condition
 import app.geeflow.data.brew.model.PhaseControl
+import app.geeflow.domain.brew.usecase.ProfileBinding
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardViewState.Brew
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardViewState.Device
 import app.geeflow.presentation.feature.device.dashboard.main.DeviceDashboardViewState.User
@@ -221,7 +222,7 @@ fun getMockProfileListViewState(showHistory: Boolean = false) = ProfileListViewS
             name = "Disco Italiano",
             description = "36g • Traditional 9 bar extraction, 18g in 36g out",
             brewByWeight = true,
-            bound = true,
+            binding = ProfileBinding.Selected,
         ),
     ),
 )

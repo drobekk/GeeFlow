@@ -12,8 +12,9 @@ import app.geeflow.data.brew.model.BrewSession
 import app.geeflow.data.brew.model.SingleDoseSettings
 import app.geeflow.data.device.model.DeviceState
 import app.geeflow.domain.brew.usecase.BindProfileUseCase
+import app.geeflow.domain.brew.usecase.GetProfileEditAccessUseCase
 import app.geeflow.domain.brew.usecase.ObserveBrewDataUseCase
-import app.geeflow.domain.brew.usecase.ObserveDeviceProfileUseCase
+import app.geeflow.domain.brew.usecase.ProfileEditAccess
 import app.geeflow.domain.brew.usecase.SaveBrewProfileUseCase
 import app.geeflow.domain.device.usecase.GetProfileSupportUseCase
 import app.geeflow.domain.device.usecase.ObserveDeviceBrewingSettingsUseCase
@@ -71,14 +72,13 @@ internal class ProfileEditorViewModel(
     observeBrewData: ObserveBrewDataUseCase,
     observeDeviceState: ObserveDeviceStateUseCase,
     getVisibleCharts: GetVisibleChartsUseCase,
-    observeDeviceProfile: ObserveDeviceProfileUseCase,
+    private val editAccess: GetProfileEditAccessUseCase,
     observeDeviceBrewingSettings: ObserveDeviceBrewingSettingsUseCase,
 ) : BaseViewModel<ProfileEditorViewState, ProfileEditorViewModelEvent>(
     ProfileEditorViewState(),
 ) {
 
     private val args = session.args
-    private var boundProfileId: Long? = null
     private var skipManualBrews = true
     private var lastGrindRequestMillis = 0L
 
@@ -100,7 +100,10 @@ internal class ProfileEditorViewModel(
             }
         }
         launch { getVisibleCharts().collect { charts -> modify { copy(visibleCharts = charts.toDashboard()) } } }
-        launch { observeDeviceProfile(args.deviceId).collect { boundProfileId = it?.id } }
+    }
+
+    private suspend fun showConnectionRequired() {
+        emitEvent(ShowSnackbar(getString(Res.string.profile_editor_bound_requires_connection)))
     }
 
     private suspend fun showDraft(draft: ProfileDraft) {
@@ -186,7 +189,13 @@ internal class ProfileEditorViewModel(
         is ProfileEditorEvent.SetGrinderClicked -> setGrinder()
         is StopClicked -> launchCatching(::onError) { stopBrewing(args.deviceId) }
         is ToggleChartVisibility -> launch { toggleChartVisibility(event.type.toDomain()) }
-        is EditDetailsClicked -> navigateTo(EditProfileDetails(args))
+        is EditDetailsClicked -> launchCatching(::onError) {
+            if (editAccess(args.deviceId, args.profileId) == ProfileEditAccess.ConnectionRequired) {
+                showConnectionRequired()
+            } else {
+                navigateTo(EditProfileDetails(args))
+            }
+        }
 
         is AddStepClicked -> navigateTo(EditStep(args))
         is StepClicked -> navigateTo(EditStep(args, event.id))
@@ -257,20 +266,26 @@ internal class ProfileEditorViewModel(
         val original = session.sourceProfile
         val machineSettingsChanged = original == null || profile.program != original.program ||
             profile.finishCondition != original.finishCondition || profile.singleDoseSettings != original.singleDoseSettings
-        if (machineSettingsChanged && original?.pinnedRemotely == true) {
+        val access = editAccess(args.deviceId, args.profileId)
+        if (access == ProfileEditAccess.ConnectionRequired) {
+            showConnectionRequired()
+            return@launchCatching
+        }
+        if (machineSettingsChanged && access == ProfileEditAccess.DetailsOnly) {
             emitEvent(ShowSnackbar(getString(Res.string.profile_remote_pin)))
             return@launchCatching
         }
-        if (machineSettingsChanged && profile.id == boundProfileId && !getProfileSupport(args.deviceId, profile).bindingAllowed) {
+        val rebind = machineSettingsChanged && access == ProfileEditAccess.Bound
+        if (rebind && !getProfileSupport(args.deviceId, profile).bindingAllowed) {
             profile = profile.copy(id = BrewProfile.NEW_ID)
         }
         // A bound profile has to reach the machine before the change is stored, so that a failed
         // rebind leaves neither the device nor the database on a half-applied version.
-        if (machineSettingsChanged && profile.id == boundProfileId) {
+        if (rebind && profile.id != BrewProfile.NEW_ID) {
             try {
                 bindProfile(args.deviceId, profile)
             } catch (_: DeviceNotConnectedException) {
-                emitEvent(ShowSnackbar(getString(Res.string.profile_editor_bound_requires_connection)))
+                showConnectionRequired()
                 return@launchCatching
             }
         }

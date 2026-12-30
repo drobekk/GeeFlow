@@ -9,7 +9,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,10 +18,8 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import app.geeflow.data.user.model.TemperatureUnit
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent
-import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.AddProfilesClicked
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.ConfirmProfileAction
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.DialogDismissed
-import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.RequestConfirmation
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesEvent.TemperatureUnitChanged
 import app.geeflow.presentation.feature.user.settings.brewing.BrewingPreferencesViewState.Dialog
 import app.geeflow.presentation.feature.user.settings.brewing.titleRes
@@ -33,14 +30,8 @@ import app.geeflow.ui.theme.GeeFlowComponentPreview
 import app.geeflow.ui.theme.GeeFlowPreviewWrapper
 import geeflow.shared.core.ui.generated.resources.common_delete
 import geeflow.shared.feature.user.settings.generated.resources.Res
-import geeflow.shared.feature.user.settings.generated.resources.profiles_add
 import geeflow.shared.feature.user.settings.generated.resources.profiles_confirm
-import geeflow.shared.feature.user.settings.generated.resources.profiles_count
 import geeflow.shared.feature.user.settings.generated.resources.profiles_delete
-import geeflow.shared.feature.user.settings.generated.resources.profiles_import
-import geeflow.shared.feature.user.settings.generated.resources.profiles_replace
-import geeflow.shared.feature.user.settings.generated.resources.profiles_replace_action
-import geeflow.shared.feature.user.settings.generated.resources.profiles_reset
 import geeflow.shared.feature.user.settings.generated.resources.profiles_restore_action
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_restore_default_profiles
 import geeflow.shared.feature.user.settings.generated.resources.user_settings_brewing_temperature_unit
@@ -61,19 +52,6 @@ internal fun BrewingPreferencesDialogs(
             onDismiss = { onEvent(DialogDismissed) },
         )
 
-        is Dialog.ResetProfiles -> ResetProfilesDialog(
-            onRestore = { onEvent(RequestConfirmation(Dialog.Confirm.Restore(dialog.userId))) },
-            onDelete = { onEvent(RequestConfirmation(Dialog.Confirm.Delete(dialog.userId))) },
-            onDismiss = { onEvent(DialogDismissed) },
-        )
-
-        is Dialog.ImportArchive -> ImportProfilesDialog(
-            count = dialog.archive.count,
-            onAdd = { onEvent(AddProfilesClicked) },
-            onReplace = { onEvent(RequestConfirmation(Dialog.Confirm.Replace(dialog.archive))) },
-            onDismiss = { onEvent(DialogDismissed) },
-        )
-
         is Dialog.Confirm.Restore -> ConfirmProfileDialog(
             title = Res.string.user_settings_brewing_restore_default_profiles,
             action = Res.string.profiles_restore_action,
@@ -83,12 +61,6 @@ internal fun BrewingPreferencesDialogs(
         is Dialog.Confirm.Delete -> ConfirmProfileDialog(
             title = Res.string.profiles_delete,
             action = CoreRes.string.common_delete,
-            onEvent = onEvent,
-        )
-
-        is Dialog.Confirm.Replace -> ConfirmProfileDialog(
-            title = Res.string.profiles_replace,
-            action = Res.string.profiles_replace_action,
             onEvent = onEvent,
         )
 
@@ -136,54 +108,6 @@ private fun TemperatureUnitDialog(
 }
 
 @Composable
-private fun ImportProfilesDialog(
-    count: Int,
-    onAdd: () -> Unit,
-    onReplace: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    GeeFlowDialog(onDismissRequest = onDismiss) {
-        GeeFlowDialogContent(
-            title = stringResource(Res.string.profiles_import),
-            onCloseClick = onDismiss,
-        ) {
-            VerticalSpacer(16.dp)
-            Text(stringResource(Res.string.profiles_count, count))
-            VerticalSpacer(16.dp)
-
-            TextButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.profiles_add))
-            }
-            TextButton(onClick = onReplace, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.profiles_replace), color = MaterialTheme.colorScheme.error)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ResetProfilesDialog(
-    onRestore: () -> Unit,
-    onDelete: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    GeeFlowDialog(onDismissRequest = onDismiss) {
-        GeeFlowDialogContent(
-            title = stringResource(Res.string.profiles_reset),
-            onCloseClick = onDismiss,
-        ) {
-            VerticalSpacer(16.dp)
-            TextButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.user_settings_brewing_restore_default_profiles))
-            }
-            TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.profiles_delete), color = MaterialTheme.colorScheme.error)
-            }
-        }
-    }
-}
-
-@Composable
 private fun ConfirmProfileDialog(
     title: StringResource,
     action: StringResource,
@@ -215,24 +139,10 @@ private fun ConfirmProfileDialog(
 @PreviewWrapper(GeeFlowPreviewWrapper::class)
 @Composable
 @GeeFlowComponentPreview
-private fun ImportOptionsPreview() {
-    ImportProfilesDialog(count = 13, onAdd = {}, onReplace = {}, onDismiss = {})
-}
-
-@PreviewWrapper(GeeFlowPreviewWrapper::class)
-@Composable
-@GeeFlowComponentPreview
-private fun ResetOptionsPreview() {
-    ResetProfilesDialog(onRestore = {}, onDelete = {}, onDismiss = {})
-}
-
-@PreviewWrapper(GeeFlowPreviewWrapper::class)
-@Composable
-@GeeFlowComponentPreview
 private fun ConfirmProfilePreview() {
     ConfirmProfileDialog(
-        title = Res.string.profiles_replace,
-        action = Res.string.profiles_replace_action,
+        title = Res.string.user_settings_brewing_restore_default_profiles,
+        action = Res.string.profiles_restore_action,
         onEvent = {},
     )
 }

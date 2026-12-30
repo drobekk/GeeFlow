@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Dampfkessel eingeschaltet</string>
     <string name="device_dashboard_steam_boiler_off">Dampfkessel ausgeschaltet</string>
     <string name="profile_list_search">Suchen</string>
+    <string name="profile_delete_pinned">Dieses Profil ist angeheftet. Das Löschen ändert das Programm auf der Maschine nicht.</string>
+    <string name="profile_delete_confirm">Das Löschen kann nicht rückgängig gemacht werden. Mit WebDAV wird das Profil auch auf anderen Geräten gelöscht.</string>
     <string name="profile_list_delete">Profil löschen</string>
     <string name="profile_list_duplicate">Profil duplizieren</string>
     <string name="profile_list_duplicate_name">%1$s (Kopie)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Dunkel</string>
     <string name="profile_details_rating_description">Wie hat dir dieser Kaffee geschmeckt?</string>
     <string name="profile_editor_test">Testen</string>
-    <string name="profile_editor_bound_requires_connection">Profil der Maschine zugewiesen. Zum Speichern verbinden.</string>
+    <string name="profile_editor_bound_requires_connection">Verbinde dich zum Bearbeiten mit der Maschine, an die dieses Profil angeheftet ist.</string>
     <string name="profile_editor_add_step">Schritt hinzufügen</string>
     <string name="profile_editor_remove_step">Schritt entfernen</string>
     <string name="profile_editor_end_step">Endbedingung</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Mahlgeschwindigkeit</string>
     <string name="profile_editor_single_dose_set_grinder">Mühle einstellen</string>
     <string name="profile_list_grinder_settings_sent">Mühleneinstellungen gesendet</string>
-    <string name="profile_remote_pin">Auf einem anderen Gerät angeheftet. Löse dort die Bindung, um das Programm zu ändern.</string>
+    <string name="profile_remote_pin">Dieses Profil ist angeheftet. Du kannst nur die Details bearbeiten. Dupliziere das Profil oder hefte ein anderes an, um das Programm zu ändern.</string>
 </resources>

@@ -51,9 +51,14 @@ class BrewProfileRepositoryImpl(
         refresh()
     }
 
+    override fun clearMachinePin(machineId: String) {
+        sync.clearMachinePin(machineId)
+        refresh()
+    }
+
     override fun addBrewProfile(brewProfile: BrewProfile) {
         sync.change(brewProfile.userId, brewProfile.id) {
-            if (brewProfile.id in sync.pinnedIds()) {
+            if (brewProfile.id in sync.remotePins()) {
                 val old = checkNotNull(brewsDao.getBrewProfileById(brewProfile.id))
                 check(brewProfile.program == old.program)
                 check(brewProfile.finishCondition == old.finishCondition)
@@ -70,9 +75,10 @@ class BrewProfileRepositoryImpl(
         userId: Long,
         profiles: List<BrewProfile>,
         checkSyncSize: Boolean,
+        skipDuplicates: Boolean,
     ): List<String> {
-        val names = batches.append(userId, profiles, checkSyncSize)
-        publishChange(userId)
+        val names = batches.append(userId, profiles, checkSyncSize, skipDuplicates)
+        if (names.isNotEmpty()) publishChange(userId)
         return names
     }
 
@@ -98,7 +104,7 @@ class BrewProfileRepositoryImpl(
     }
 
     override fun getBrewProfileById(id: Long): BrewProfile? =
-        brewsDao.getBrewProfileById(id)?.copy(pinnedRemotely = id in sync.pinnedIds())
+        brewsDao.getBrewProfileById(id)?.copy(remoteMachineIds = sync.remotePins()[id].orEmpty())
 
     override fun removeBrewProfile(id: Long) {
         val profile = brewsDao.getBrewProfileById(id) ?: return
@@ -118,8 +124,8 @@ class BrewProfileRepositoryImpl(
         publishChange(userId)
     }
 
-    override fun resetProfilesForUser(userId: Long, boundIds: Set<Long>, action: ProfileReset): Int {
-        val count = batches.reset(userId, boundIds, action)
+    override fun resetProfilesForUser(userId: Long, action: ProfileReset): Int {
+        val count = batches.reset(userId, action)
         publishChange(userId)
         return count
     }
@@ -134,9 +140,9 @@ class BrewProfileRepositoryImpl(
     }
 
     private fun refresh() {
-        val pins = sync.pinnedIds()
+        val pins = sync.remotePins()
         _brewProfiles.value = brewsDao.getAllBrewProfiles().map { profile ->
-            profile.copy(pinnedRemotely = profile.id in pins)
+            profile.copy(remoteMachineIds = pins[profile.id].orEmpty())
         }
     }
 }

@@ -17,12 +17,16 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -84,12 +88,17 @@ import geeflow.shared.feature.device.dashboard.generated.resources.profile_detai
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_details_description
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_details_name
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_editor_details_title
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_remote_pin
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import geeflow.shared.core.ui.generated.resources.Res as CoreRes
 
 @Composable
-internal fun ProfileDetailsScreen(viewModel: ProfileDetailsViewModel, navigator: Navigator) {
+internal fun ProfileDetailsScreen(
+    viewModel: ProfileDetailsViewModel,
+    navigator: Navigator,
+    programLocked: Boolean = false,
+) {
     val state by viewModel.viewState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -106,6 +115,7 @@ internal fun ProfileDetailsScreen(viewModel: ProfileDetailsViewModel, navigator:
             saving = state.saving,
             isNewProfile = state.isNewProfile,
             suggestions = state.suggestions,
+            programLocked = programLocked,
         )
     }
 }
@@ -120,6 +130,7 @@ internal fun ProfileDetailsContent(
     saving: Boolean = false,
     isNewProfile: Boolean = false,
     suggestions: ProfileSuggestions = ProfileSuggestions(),
+    programLocked: Boolean = false,
 ) {
     val name = rememberTextFieldState(initial.name)
     val description = rememberTextFieldState(initial.description)
@@ -204,6 +215,23 @@ internal fun ProfileDetailsContent(
             ProfileSections(
                 general = {
                     DetailsSection(stringResource(Res.string.profile_details_section_general)) {
+                        if (programLocked) {
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Icon(Icons.Filled.Lock, contentDescription = null)
+                                    Text(
+                                        text = stringResource(Res.string.profile_remote_pin),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                }
+                            }
+                        }
                         DetailsField(name, stringResource(Res.string.profile_editor_details_name), saving)
                         DetailsField(
                             description,

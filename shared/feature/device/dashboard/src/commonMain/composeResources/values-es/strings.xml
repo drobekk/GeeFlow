@@ -25,6 +25,8 @@
     <string name="device_dashboard_steam_boiler_on">Caldera de vapor encendida</string>
     <string name="device_dashboard_steam_boiler_off">Caldera de vapor apagada</string>
     <string name="profile_list_search">Buscar</string>
+    <string name="profile_delete_pinned">Este perfil está fijado. Eliminarlo no cambiará el programa de la cafetera.</string>
+    <string name="profile_delete_confirm">Esta acción no se puede deshacer. Si usas WebDAV, el perfil también se eliminará de los demás dispositivos.</string>
     <string name="profile_list_delete">Eliminar perfil</string>
     <string name="profile_list_duplicate">Duplicar perfil</string>
     <string name="profile_list_duplicate_name">%1$s (copia)</string>
@@ -82,7 +84,7 @@
     <string name="profile_details_roast_dark">Oscuro</string>
     <string name="profile_details_rating_description">¿Qué te ha parecido el sabor de este café?</string>
     <string name="profile_editor_test">Probar</string>
-    <string name="profile_editor_bound_requires_connection">Perfil asignado a la máquina. Conecta para guardar cambios.</string>
+    <string name="profile_editor_bound_requires_connection">Para editar este perfil, conéctate a la cafetera a la que está fijado.</string>
     <string name="profile_editor_add_step">Añadir paso</string>
     <string name="profile_editor_remove_step">Eliminar paso</string>
     <string name="profile_editor_end_step">Condición de fin</string>
@@ -190,5 +192,5 @@
     <string name="profile_editor_grinding_speed">Velocidad de molienda</string>
     <string name="profile_editor_single_dose_set_grinder">Ajustar molinillo</string>
     <string name="profile_list_grinder_settings_sent">Ajustes del molinillo enviados</string>
-    <string name="profile_remote_pin">Fijado en otro dispositivo. Desvincúlalo allí para cambiar el programa.</string>
+    <string name="profile_remote_pin">Este perfil está fijado. Solo puedes editar sus detalles. Para cambiar el programa, duplica el perfil o fija otro.</string>
 </resources>

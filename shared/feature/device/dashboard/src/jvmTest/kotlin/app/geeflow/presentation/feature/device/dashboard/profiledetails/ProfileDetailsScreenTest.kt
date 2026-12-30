@@ -35,6 +35,7 @@ import geeflow.shared.feature.device.dashboard.generated.resources.profile_detai
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_details_roast_unspecified
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_details_section_brewing
 import geeflow.shared.feature.device.dashboard.generated.resources.profile_details_target_yield
+import geeflow.shared.feature.device.dashboard.generated.resources.profile_remote_pin
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
@@ -44,6 +45,25 @@ import geeflow.shared.core.ui.generated.resources.Res as CoreRes
 
 @OptIn(ExperimentalTestApi::class)
 class ProfileDetailsScreenTest {
+    @Test
+    fun `when editing a locked profile then the reason is visible above the editable fields`() = runDesktopComposeUiTest {
+        val message = getString(Res.string.profile_remote_pin)
+
+        setContent {
+            MaterialTheme {
+                ProfileDetailsContent(
+                    initial = ProfileDetails("Shot", "", CoffeeMetadata()),
+                    onSave = {},
+                    onClose = {},
+                    snackbar = SnackbarHostState(),
+                    programLocked = true,
+                )
+            }
+        }
+
+        onNodeWithText(message).assertIsDisplayed()
+    }
+
     @Test
     fun `when dose or target yield changes then the displayed brew ratio follows the draft`() = runDesktopComposeUiTest {
         val doseLabel = getString(Res.string.profile_details_dose)

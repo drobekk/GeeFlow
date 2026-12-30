@@ -32,6 +32,8 @@
 
     <!-- Profile List -->
     <string name="profile_list_search">Search</string>
+    <string name="profile_delete_pinned">This profile is pinned. Deleting it will leave the program on the machine unchanged.</string>
+    <string name="profile_delete_confirm">Deletion cannot be undone and will sync to other devices if you use WebDAV.</string>
     <string name="profile_list_delete">Delete profile</string>
     <string name="profile_list_duplicate">Duplicate profile</string>
     <string name="profile_list_duplicate_name">%1$s (copy)</string>
@@ -70,7 +72,7 @@
     <string name="profile_editor_details_name">Profile name</string>
     <string name="profile_editor_details_description">Description</string>
     <string name="profile_editor_test">Test</string>
-    <string name="profile_editor_bound_requires_connection">This profile is bound to the machine. Connect it to save your changes.</string>
+    <string name="profile_editor_bound_requires_connection">Connect to the machine this profile is pinned to before editing it.</string>
     <string name="profile_editor_add_step">Add step</string>
     <string name="profile_editor_remove_step">Remove step</string>
     <string name="profile_editor_end_step">End condition</string>
@@ -207,5 +209,5 @@
     <string name="profile_details_roast_medium_dark">Medium-dark</string>
     <string name="profile_details_roast_dark">Dark</string>
     <string name="profile_details_rating_description">How did this coffee taste?</string>
-    <string name="profile_remote_pin">Pinned on another device. Unpin there to change the program.</string>
+    <string name="profile_remote_pin">This profile is pinned. You can edit its details here. To change the program, duplicate the profile or pin a different one.</string>
 </resources>
